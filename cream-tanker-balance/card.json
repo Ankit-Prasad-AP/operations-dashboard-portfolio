@@ -1,0 +1,46 @@
+{
+ "slug": "cream-tanker-balance",
+ "name": "Cream Tanker Balance",
+ "order": 3,
+ "version": "demo 1.0 (browser version of the daily cream check)",
+ "one": "One morning number: will the cream in the tanks and on the road cover what the lines still have to make?",
+ "problem": "The daily cream check pulled together two schedules, two PO forms, the receiving log, tank readings, line reports and purchasing notes by hand, one load at a time.",
+ "planner": [
+  "Cuts each line's schedule at the batch it has reached and totals the cream still to be mixed this week and next.",
+  "Puts every cream PO on one board (at the dock, late, due later, in tanks, cancelled) and matches a load that arrived with no PO.",
+  "Gives the answer as one line, X.X tankers (N lbs ÷ tanker size), with the checks, a supplier note, a print sheet and an Excel day sheet."
+ ],
+ "pages": [
+  [
+   "balance",
+   "Balance"
+  ],
+  [
+   "cut",
+   "Schedule cut"
+  ],
+  [
+   "tankers",
+   "Tankers"
+  ],
+  [
+   "tanks",
+   "Tanks"
+  ],
+  [
+   "checks",
+   "Checks"
+  ],
+  [
+   "sheet",
+   "Print sheet"
+  ],
+  [
+   "inputs",
+   "Inputs"
+  ]
+ ],
+ "gif": "screenshots/cream-tanker-balance.gif",
+ "demo": "index.html",
+ "readme": "README.html"
+}

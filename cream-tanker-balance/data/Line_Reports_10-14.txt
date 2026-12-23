@@ -1,0 +1,6 @@
+Line reports · Wed 10/14/2026, 6:00 AM shift change
+
+Line A: Schedule 2, mixed to batch 5 of 19, currently mixing batch 6. Cream in silo 1 and 2.
+Line B: Schedule 1, mixed to batch 36, running. Mixing batch 37 now.
+Line C: Schedule 2, mixed to 22 of 41. Tank C2 empty.
+Line D: Schedule 2, made batch 7 of 28, mixing 8. Tank D3 not read this morning.

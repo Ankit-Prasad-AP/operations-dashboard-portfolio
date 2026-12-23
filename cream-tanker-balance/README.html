@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cream Tanker Balance · how it works</title><style>
+:root{--bg:#fff;--ink:#1c2228;--muted:#5f6b76;--line:#e3e6e9;--accent:#1f4e55;--accent-soft:#e8f0f0;--tile:#f6f7f8}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 56px}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(20px,2.6vw,26px);font-weight:700;margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
+h3{font-size:18px;font-weight:650}
+p{margin:10px 0;max-width:70ch}a{color:var(--accent);text-decoration:none;border-bottom:1px solid #b9cccd}a:hover{border-color:var(--accent)}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+.links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:14px}.links a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink)}.links a:hover{border-color:var(--accent);color:var(--accent)}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:62ch;margin-top:10px}
+.cards{display:grid;gap:22px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.card img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);background:var(--tile)}
+.card .body{padding:20px 22px 22px}
+.card .body>p.problem{color:var(--muted)}
+.planner{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}.planner li{padding-left:18px;position:relative}.planner li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-block;border-radius:9px;padding:9px 16px;font-weight:600;font-size:15px;border:1px solid var(--accent)}
+.btn.primary{background:var(--accent);color:#fff}.btn.ghost{color:var(--accent);background:var(--bg)}
+.pages{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;font-size:13px}.pages a{background:var(--accent-soft);border:0;border-radius:6px;padding:4px 9px;color:var(--accent)}
+.how{display:grid;gap:10px;margin-top:14px;max-width:70ch}.how div{display:grid;grid-template-columns:28px 1fr;gap:10px}.how b{color:var(--accent);font-variant-numeric:tabular-nums}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.note{background:var(--tile);border-radius:10px;padding:12px 16px;font-size:14px;color:var(--muted);margin-top:14px}
+.readme table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}.readme th,.readme td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}.readme th{background:var(--tile)}
+.readme img{max-width:100%;border:1px solid var(--line);border-radius:10px;margin:8px 0}.readme pre{background:var(--tile);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13px}.readme code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.readme h2{margin-top:40px}.readme ul,.readme ol{padding-left:22px}.readme li{margin:4px 0}.readme blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--tile);color:var(--muted)}
+.tbd{background:#fff4d6;border-radius:4px;padding:0 4px}
+@media (min-width:860px){.cards{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div class="wrap readme">
+<nav class="links" style="margin:0 0 20px"><a href="../index.html">All tools</a><a href="./index.html">Open the demo</a></nav>
+<h1>Cream Tanker Balance</h1>
+<p><strong>Will the cream in the tanks, plus the tankers on the way, cover what the lines still have to make?</strong> Every morning the plant has to answer that in one number before it orders more cream or pushes a delivery back. This tool reads the morning's files, cuts each line's schedule at the batch it has reached, matches every cream purchase order against the receiving log, and gives the answer as one line: <strong>X.X tankers (N lbs ÷ tanker size)</strong>.</p>
+<p><img alt="Cream Tanker Balance, the balance view" src="screenshots/01-balance.png" /></p>
+<p><a href="./index.html">Open the demo</a> · it reads the sample plant's eight morning files on open (about a second) and starts on the balance. Press <strong>Present</strong> at the top for a click-through walkthrough: arrow keys, Space or a presentation clicker move through it.</p>
+<h2>The problem</h2>
+<p>Cream arrives by tanker, many loads a week from several suppliers. Too little and a line stops mid-schedule; too much and cream ages in the silos. The answer depends on six things that live in six places: two weekly production schedules, the purchase-order form for each week, the receiving log, the tank readings from the shift change, the line leads' reports of how far each line has mixed, and purchasing's notes about cancelled or late loads.</p>
+<p>Doing it by hand meant working out, line by line, which batches were already mixed, totalling the cream still needed, then going down the PO list one load at a time to decide which tankers were still to come. It was slow, and the same questions came up every day: was that load cancelled? Is the truck at the dock counted? Which PO is the tanker that arrived without paperwork?</p>
+<h2>The views</h2>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>What the planner gets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="./index.html#balance">Balance</a></td>
+<td>The one-line answer, a verdict (short or covered, and by how much), a waterfall of where the number comes from, coverage by week, cream still needed by line, and the follow-ups that could move the number today.</td>
+</tr>
+<tr>
+<td><a href="./index.html#cut">Schedule cut</a></td>
+<td>Each line's position from its report, every sheet of both weeks as done, mixing now or to run, and the batch groups of any sheet with the cut marked.</td>
+</tr>
+<tr>
+<td><a href="./index.html#tankers">Tankers</a></td>
+<td>Every PO on both weekly forms on one board: at the dock, late, due later, in tanks, cancelled. A load that arrived with no PO is matched to the open PO with the same supplier, nearest weight and due time.</td>
+</tr>
+<tr>
+<td><a href="./index.html#tanks">Tanks</a></td>
+<td>The shift-change readings by area. A tank that was not read counts as empty and is flagged; type the reading when it comes in and the balance updates.</td>
+</tr>
+<tr>
+<td><a href="./index.html#checks">Checks</a></td>
+<td>Everything that does not line up, with what to do and how far it can move the balance, plus a supplier follow-up note ready to paste.</td>
+</tr>
+<tr>
+<td><a href="./index.html#sheet">Print sheet</a></td>
+<td>The whole morning on one printed page. The <strong>Day sheet (Excel)</strong> button saves the same day as a workbook.</td>
+</tr>
+<tr>
+<td><a href="./index.html#inputs">Inputs &amp; settings</a></td>
+<td>The eight files and what was read from each. Replace any file and everything recalculates. Tanker size, batch sizes and the cream's butterfat are settings.</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Schedule cut" src="screenshots/02-schedule-cut.png" /></p>
+<h2>The rules it applies</h2>
+<ol>
+<li><strong>Cut the schedules from the top.</strong> Each line reports the batch it has mixed to. Batches are counted from the top of that line's sheet; back-to-back rows with the same formula are mixed together, so they are one group. Lines A to C round a part batch up; line D rounds to the nearest batch. The batch being mixed right now counts as used.</li>
+<li><strong>Earlier sheets are done.</strong> Sheets before the one a line reports are finished. A line that has already moved to next week's schedule has all of this week cleared.</li>
+<li><strong>Cream still needed</strong> is the cream in every batch below the cut, this week and next.</li>
+<li><strong>A tanker is on the way</strong> if it is on a form and is not in the receiving log as unloaded, not rejected and not cancelled by purchasing. That covers loads at the dock, late loads and loads due later.</li>
+<li><strong>Balance = cream in tanks + tankers on the way × tanker size − cream still needed</strong>, always written as tankers with the pounds and the tanker size beside it.</li>
+</ol>
+<h2>Where it's used</h2>
+<ul>
+<li>Run every working morning for the plant's four lines, from the same files the plant already produces.</li>
+<li>The answer is always written the same way, so the morning number can be compared day to day.</li>
+<li>Cancelled loads, a truck at the dock and a load that arrives without a PO are handled the same way every time instead of from memory.</li>
+<li>The checks and the supplier note turn the morning's loose ends into a short list of things to do.</li>
+</ul>
+<h2>Inputs → logic → outputs</h2>
+<pre><code>Morning files                          Logic (in the browser)                       Outputs
+──────────────────────────────         ─────────────────────────────────────        ──────────────────────────────
+This week's schedule (xlsx)       ─┐   cut each line at its reported batch          Balance: X.X tankers (N lbs ÷ size)
+Next week's schedule (xlsx)        │   same formula back-to-back = one group        Waterfall + coverage by week
+Line reports (text)                │   cream per batch below the cut                Schedule cut by line and sheet
+Cream PO forms, both weeks (xlsx)  ├─▶ PO status from receiving + purchasing    ─▶  Tanker board
+Cream receiving log (xlsx)         │   no-PO load → nearest open PO                 Checks + supplier follow-up note
+Tank readings (xlsx)               │   tanks + on the way − still needed            Print sheet, Excel day sheet
+Purchasing updates (text)         ─┘
+</code></pre>
+<h2>My role</h2>
+<p>I run the plant's cream check and I set every rule in it: where the cut goes, how batches are counted on each line, what counts as a tanker on the way, how cancelled and late loads are treated, and the one-line format of the answer. The daily result goes into the plant's own cream tanker workbook, and I check it against what the lines and the receiving log actually show.</p>
+<blockquote>
+<p>Designed, specified and validated by me on live production data. Built with an AI coding assistant.</p>
+</blockquote>
+<h2>Tech notes</h2>
+<ul>
+<li>One HTML file, no build step, no server. SheetJS reads and writes the Excel files in the browser; nothing is uploaded.</li>
+<li>At the plant this check runs as a set of scripts and the plant's own Excel workbooks. This page is a browser version of the same rules, written so the check can be shown and tried without them.</li>
+<li>The demo adds a loader that fetches the sample files from <code>data/</code> on open, a fixed clock (Wed Oct 14, 2026, 9:30 AM), the walkthrough and the bottom bar.</li>
+<li>Demo values: tanker 48,000 lbs, batches 8,000 lbs (A to C) and 16,000 lbs (D). Cream per row is the mix weight times the formula's butterfat ÷ the cream's butterfat (40%); formulas with no butterfat figure count as non-dairy. At the plant the cream per row comes from the plant's own cream usage sheet.</li>
+<li>Sample data: the two weekly schedules of the shared synthetic plant (39 sheets, 184 rows), 79 invented purchase orders from five invented suppliers, 20 receiving records, 8 tank readings, four line reports and three purchasing notes. See <a href="REPLACEMENTS.md">REPLACEMENTS.md</a>.</li>
+</ul>
+<footer><p>Designed, specified and validated by me on live production data. Built with an AI coding assistant.</p></footer>
+</div></body></html>

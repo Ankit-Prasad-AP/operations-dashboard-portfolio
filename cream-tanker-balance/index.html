@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>/* demo clock: the page always reads as the morning the files were pulled */(function(){const F=new Date(2026,9,14,9,30,0).getTime();const RD=Date;const off=F-RD.now();function D(...a){if(!(this instanceof D))return new RD(RD.now()+off).toString();if(a.length===0)return new RD(RD.now()+off);return new RD(...a)}D.prototype=RD.prototype;D.now=()=>RD.now()+off;D.parse=RD.parse;D.UTC=RD.UTC;window.Date=D;})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cream Tanker Balance · demo on synthetic data</title>
+<script src="xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f4f5f3;--card:#fff;--ink:#1c2228;--ink2:#3d4852;--muted:#66727d;--line:#e2e5e8;--line2:#eef0f2;--accent:#1f4e55;--accent2:#2f6b73;--soft:#e7f0f0;--tile:#f7f8f8;
+--good:#1e7a46;--goodbg:#e5f3ea;--warn:#a5650a;--warnbg:#fdf1dc;--bad:#b43a31;--badbg:#fbe8e6;--slate:#8795a1;--slate2:#c4ccd3}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:52px}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+/* ---------- header ---------- */
+header.top{background:#16343a;color:#fff}
+.topIn{max-width:1320px;margin:0 auto;padding:18px 28px 0;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}
+.brand{display:flex;gap:13px;align-items:center}
+.logo{width:44px;height:44px;border-radius:11px;background:#fff;color:#16343a;display:grid;place-items:center;font-weight:800;letter-spacing:.02em}
+.brand h1{margin:0;font-size:21px;line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;font-size:13px;color:#b9d0d3}
+.asof{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-size:12.5px;color:#dce9ea}
+.chip b{color:#fff;font-weight:650}
+.hbtn{border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;border-radius:9px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer}
+.hbtn:hover{background:rgba(255,255,255,.08)}.hbtn.gold{background:#f2c14e;border-color:#f2c14e;color:#1c2228}.hbtn.gold:hover{background:#f5cd6c}
+nav.tabs{max-width:1320px;margin:14px auto 0;padding:0 22px;display:flex;gap:2px;overflow-x:auto}
+nav.tabs button{background:none;border:0;color:#b9d0d3;padding:11px 14px 12px;font-size:14px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button:hover{color:#fff}nav.tabs button.on{color:#fff;border-bottom-color:#f2c14e}
+nav.tabs .cnt{display:inline-block;min-width:18px;margin-left:6px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.14);font-size:11.5px;line-height:18px;text-align:center}
+nav.tabs .cnt.hot{background:#f2c14e;color:#1c2228}
+main{max-width:1320px;margin:0 auto;padding:22px 28px 30px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.grid{display:grid;gap:16px}
+h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.005em}
+h3{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--ink2);letter-spacing:.01em}
+.sub{color:var(--muted);font-size:13.5px;margin:4px 0 0}
+.eyebrow{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.vhead{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}.vhead .right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}.btn.pri:hover{background:#173d43;color:#fff}
+/* ---------- status pills ---------- */
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:650;white-space:nowrap}
+.pill i{font-style:normal;font-size:11px}
+.p-good{background:var(--goodbg);color:var(--good)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#eef0f2;color:#55616c}.p-acc{background:var(--soft);color:var(--accent)}
+/* ---------- balance hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(300px,1fr) 2fr;gap:16px}
+.heroMain{position:relative;overflow:hidden}
+.heroMain .verdict{display:inline-flex;gap:7px;align-items:center;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px}
+.bigNum{font-size:64px;line-height:1;font-weight:750;letter-spacing:-.03em;margin:18px 0 6px}
+.bigNum small{font-size:24px;font-weight:650;letter-spacing:0;margin-left:8px;color:var(--ink2)}
+.formula{font-size:14.5px;color:var(--ink2);margin:0}
+.formula b{color:var(--ink)}
+.heroMain .note{margin-top:16px;padding-top:14px;border-top:1px solid var(--line2);font-size:13.5px;color:var(--ink2)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.kpi .l{font-size:12.5px;color:var(--muted);font-weight:600}.kpi .v{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-top:2px}.kpi .s{font-size:12px;color:var(--muted)}
+.wf svg{display:block;width:100%;height:auto}
+.wfLegend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-top:6px}.wfLegend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px}
+.moves{list-style:none;margin:0;padding:0}
+.moves li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:11px 0;border-top:1px solid var(--line2)}
+.moves li:first-child{border-top:0}.moves .t{font-weight:650;font-size:14px}.moves .d{font-size:13px;color:var(--muted)}
+.moves .eff{font-weight:700;font-size:13.5px;white-space:nowrap}
+.lineBars .row{display:grid;grid-template-columns:60px 1fr 120px;gap:12px;align-items:center;padding:7px 0}
+.lineBars .lbl{font-weight:700}.lineBars .track{height:22px;background:var(--line2);border-radius:5px;position:relative;overflow:hidden}
+.lineBars .fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 5px 5px 0}.lineBars .val{text-align:right;font-size:13.5px}
+/* ---------- tables ---------- */
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{text-align:left;font-size:12px;font-weight:650;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+table.t td.r,table.t th.r{text-align:right}table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:#f8faf9}table.t tr.sel td{background:var(--soft)}
+table.t tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0}
+/* ---------- schedule cut ---------- */
+.lines{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.lc{cursor:pointer;transition:border-color .15s,box-shadow .15s}.lc:hover{border-color:#b9cfd1}.lc.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--soft)}
+.lc .lt{display:flex;justify-content:space-between;align-items:baseline}.lc .lt b{font-size:22px}
+.lc .pos{font-size:13.5px;color:var(--ink2);margin:6px 0 10px}
+.prog{height:8px;background:var(--line2);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.lc .rem{margin-top:12px;font-size:12.5px;color:var(--muted)}.lc .rem b{display:block;font-size:20px;color:var(--ink);font-weight:700}
+.raw{margin-top:10px;font-size:12px;color:var(--muted);background:var(--tile);border-radius:8px;padding:7px 9px;font-style:italic;line-height:1.4}
+.cutRow td:first-child{position:relative}.cutMark{border-top:2px dashed #f2a93b!important}
+.grp{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0}
+/* ---------- tanker board ---------- */
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
+.col{background:#eceeec;border-radius:12px;padding:10px}
+.colH{display:flex;align-items:center;gap:8px;padding:4px 4px 10px;font-weight:700;font-size:13.5px}.colH .n{margin-left:auto;font-size:12px;color:var(--muted);font-weight:650}
+.colH .dot{width:9px;height:9px;border-radius:50%}
+.tk{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:7px;font-size:12.5px}
+.tk .a{display:flex;justify-content:space-between;font-weight:700;font-size:13px}.tk .b{color:var(--muted);margin-top:1px}.tk .c{margin-top:5px;font-size:12px;color:var(--ink2)}
+.tk.flag{border-color:#f2a93b;box-shadow:inset 3px 0 0 #f2a93b}.tk.cx{opacity:.72}.tk.cx .a span:first-child{text-decoration:line-through;text-decoration-color:#9aa4ad}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}.seg button{border:0;background:none;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink2)}.seg button.on{background:var(--accent);color:#fff}
+.more{font-size:12px;color:var(--muted);text-align:center;padding:4px;cursor:pointer}
+/* ---------- tanks ---------- */
+.tankGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.area h3{display:flex;justify-content:space-between}
+.tankRow{display:grid;grid-template-columns:86px 1fr 130px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line2)}
+.tankRow:first-of-type{border-top:0}
+.gauge{height:14px;background:var(--line2);border-radius:99px;overflow:hidden}.gauge i{display:block;height:100%;background:var(--accent2);border-radius:99px}
+.tankRow input{width:100%;text-align:right;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-variant-numeric:tabular-nums}
+.tankRow input:focus{outline:2px solid var(--soft);border-color:var(--accent)}
+.tankRow.missing input{border-color:#f2a93b;background:#fffaf0}
+/* ---------- checks ---------- */
+.chk{display:grid;grid-template-columns:110px 1fr 150px;gap:16px;padding:15px 0;border-top:1px solid var(--line2);align-items:start}.chk:first-child{border-top:0}
+.chk .t{font-weight:700}.chk .d{font-size:13.5px;color:var(--ink2);margin-top:2px}.chk .do{font-size:13px;color:var(--muted);margin-top:6px}.chk .do b{color:var(--ink2)}
+.chk .eff{text-align:right;font-size:13px;color:var(--muted)}.chk .eff b{display:block;font-size:16px;color:var(--ink)}
+textarea.note{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink2);background:var(--tile)}
+/* ---------- inputs ---------- */
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.slot{border:1px dashed #c7d0d6;border-radius:12px;padding:13px 15px;display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;background:#fff}
+.slot.ok{border-style:solid;border-color:var(--line)}
+.slot .ic{width:24px;height:24px;border-radius:50%;background:var(--line2);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted)}.slot.ok .ic{background:var(--goodbg);color:var(--good)}
+.slot .n{font-weight:650;font-size:14px}.slot .f{font-size:12px;color:var(--muted);word-break:break-all}.slot .r{font-size:12.5px;color:var(--good);font-weight:600}
+.slot label{font-size:12.5px;color:var(--accent);font-weight:650;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:5px 10px;white-space:nowrap}
+.slot input[type=file]{display:none}
+.settings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.settings label{font-size:12.5px;color:var(--muted);font-weight:600}.settings input{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-variant-numeric:tabular-nums}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}
+.flow div{background:var(--tile);border-radius:10px;padding:11px 13px;font-size:13px;color:var(--ink2)}.flow b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}
+/* ---------- day sheet ---------- */
+.sheet{background:#fff;border:1px solid var(--line);border-radius:6px;max-width:880px;margin:0 auto;padding:34px 40px;box-shadow:0 10px 30px rgba(20,40,45,.07)}
+.sheet .sh{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.sheet h2{font-size:20px}.sheet .res{margin:18px 0 6px;font-size:28px;font-weight:750;letter-spacing:-.01em}
+.sheet .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:18px}
+.sheet table.t{font-size:12.5px}.sheet table.t td,.sheet table.t th{padding:5px 6px}
+.sheet .foot{margin-top:18px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+/* ---------- tooltip, loader, present, demo bar ---------- */
+#tip{position:fixed;z-index:9000;pointer-events:none;background:#1c2228;color:#fff;border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.45;max-width:300px;box-shadow:0 8px 20px rgba(0,0,0,.2);display:none}
+#tip b{font-size:13.5px}
+#demoBar{position:fixed;bottom:0;left:0;right:0;z-index:5000;background:#1f2933;color:#fff;font-size:13px;padding:8px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+#demoBar b{font-weight:700}#demoBar a{color:#cfe3e5;text-decoration:none;border-bottom:1px solid #4b5563}#demoBar .demoPill{background:#2f5d62;border-radius:999px;padding:2px 10px}#demoBar .right{margin-left:auto;display:flex;gap:12px;align-items:center}
+#demoProgress{position:fixed;bottom:0;left:0;height:3px;background:#7fb3b8;width:0%;transition:width .3s;z-index:5001}
+#loadScr{position:fixed;inset:0;z-index:8000;background:#16343a;color:#fff;display:grid;place-items:center;transition:opacity .35s}
+#loadScr.out{opacity:0;pointer-events:none}
+#loadScr .box{width:min(620px,calc(100vw - 40px))}
+#loadScr h2{font-size:26px;margin:14px 0 4px}#loadScr p{color:#b9d0d3;margin:0 0 18px;font-size:14px}
+#loadScr ul{list-style:none;margin:0;padding:0}#loadScr li{display:grid;grid-template-columns:20px 1fr auto;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1);font-size:13.5px;color:#dce9ea}
+#loadScr li .s{color:#93b9bd;font-size:12.5px}#loadScr li.ok .ic{color:#7fd19c}#loadScr .ic{font-weight:700;color:#5d7f84}
+#presCard{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:7000;width:min(760px,calc(100vw - 32px));background:#0f1f24;color:#eef5f6;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.4);padding:15px 19px 12px;display:none}
+#presCard .pt{display:flex;gap:10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#93b9bd}#presCard .pt span:last-child{margin-left:auto}
+#presCard h3{color:#fff;font-size:20px;margin:6px 0 4px}#presCard p{margin:0;font-size:14px;color:#d4e3e5;line-height:1.5}
+#presCard .pb{display:flex;gap:8px;margin-top:12px;align-items:center}#presCard button{border:1px solid #35545a;background:#183339;color:#fff;border-radius:9px;padding:6px 13px;font-size:13px;font-weight:650;cursor:pointer}
+#presCard button.nx{background:#f2c14e;border-color:#f2c14e;color:#1c2228}#presCard .k{margin-left:auto;font-size:11px;color:#7f9ea3}
+.spot{outline:3px solid #f2c14e;outline-offset:4px;border-radius:14px}
+@media (max-width:1100px){.hero,.two{grid-template-columns:1fr}.lines,.board{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tankGrid{grid-template-columns:1fr}.settings,.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.lines,.board,.slots{grid-template-columns:1fr}.bigNum{font-size:48px}main{padding:16px}.chk{grid-template-columns:1fr}.chk .eff{text-align:left}}
+@media print{body{background:#fff;padding:0}header.top,nav.tabs,#demoBar,#demoProgress,#presCard,.view:not(#v-sheet),.noprint{display:none!important}#v-sheet{display:block!important}main{padding:0;max-width:none}.sheet{border:0;box-shadow:none;padding:0;max-width:none}@page{size:letter;margin:14mm}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topIn">
+    <div class="brand"><div class="logo">CT</div><div><h1>Cream Tanker Balance</h1><p>Will the cream in the tanks, plus the tankers on the way, cover what the lines still have to make?</p></div></div>
+    <div class="asof"><span class="chip">As of <b id="asofTxt">–</b></span><button class="hbtn gold" id="btnPresent" type="button">▶ Present</button><button class="hbtn" id="btnXlsx" type="button">⬇ Day sheet (Excel)</button></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-v="balance" class="on">Balance</button>
+    <button data-v="cut">Schedule cut</button>
+    <button data-v="tankers">Tankers <span class="cnt" id="cntTk">0</span></button>
+    <button data-v="tanks">Tanks</button>
+    <button data-v="checks">Checks <span class="cnt hot" id="cntCk">0</span></button>
+    <button data-v="sheet">Print sheet</button>
+    <button data-v="inputs">Inputs &amp; settings</button>
+  </nav>
+</header>
+<main>
+  <!-- ================= BALANCE ================= -->
+  <section class="view on" id="v-balance">
+    <div class="hero">
+      <div class="card heroMain" id="heroCard">
+        <div class="eyebrow">Cream balance after both weeks</div>
+        <div id="verdict"></div>
+        <div class="bigNum" id="bigNum">–</div>
+        <p class="formula" id="formula"></p>
+        <div class="note" id="heroNote"></div>
+        <div id="heroWeeks" style="margin-top:14px"></div>
+      </div>
+      <div class="card wf" id="wfCard">
+        <div class="vhead" style="margin-bottom:6px"><div><h2>Where the number comes from</h2><p class="sub">Cream on hand and on the road, against what is still to be mixed. Hover a bar for the detail.</p></div></div>
+        <div id="wf"></div>
+        <div class="wfLegend"><span><i style="background:var(--accent2)"></i>Cream we have or will receive</span><span><i style="background:var(--slate)"></i>Cream the lines still need</span><span><i style="background:var(--bad)"></i>Short</span><span><i style="background:var(--good)"></i>Covered</span></div>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="two">
+      <div class="card" id="movesCard"><h3>What could move the number today</h3><ul class="moves" id="moves"></ul></div>
+      <div class="card"><h3>Cream still needed, by line</h3><div class="lineBars" id="lineBars"></div><p class="sub" style="margin-top:8px">This week's remaining batches plus all of next week's schedules.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= SCHEDULE CUT ================= -->
+  <section class="view" id="v-cut">
+    <div class="vhead"><div><h2>Schedule cut</h2><p class="sub">Each line's report says how far it has mixed. Everything above that point is done and its cream is already used; everything below still needs cream.</p></div>
+      <div class="right"><div class="seg" id="cutWeek"></div></div></div>
+    <div class="lines" id="lineCards"></div>
+    <div class="card" style="margin-top:16px"><div class="vhead" style="margin-bottom:8px"><div><h2 id="cutTitle">Sheets</h2><p class="sub" id="cutSub"></p></div></div><div id="cutTable"></div></div>
+    <div class="card" style="margin-top:16px" id="grpCard"><div class="vhead" style="margin-bottom:8px"><div><h2 id="grpTitle">Batches</h2><p class="sub">Back-to-back rows with the same formula are mixed together, so they are one group. The dashed line is the cut.</p></div></div><div id="grpTable"></div></div>
+  </section>
+
+  <!-- ================= TANKERS ================= -->
+  <section class="view" id="v-tankers">
+    <div class="vhead"><div><h2>Tankers</h2><p class="sub">Every cream purchase order on this week's and next week's forms, matched against the receiving log and purchasing's updates.</p></div>
+      <div class="right"><div class="seg" id="tkWeek"></div></div></div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- ================= TANKS ================= -->
+  <section class="view" id="v-tanks">
+    <div class="vhead"><div><h2>Tanks this morning</h2><p class="sub">Readings from the shift change. Change any number and the balance updates: useful when a reading comes in late.</p></div>
+      <div class="right"><button class="btn" id="tankReset" type="button">Reset to the readings</button></div></div>
+    <div class="tankGrid" id="tankGrid"></div>
+    <div class="card" style="margin-top:16px"><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:baseline"><div><div class="eyebrow">Cream in tanks</div><div style="font-size:28px;font-weight:700" id="tankTot">–</div></div><div><div class="eyebrow">Balance with these readings</div><div style="font-size:28px;font-weight:700" id="tankBal">–</div></div><p class="sub" style="flex:1;min-width:240px" id="tankSens"></p></div></div>
+  </section>
+
+  <!-- ================= CHECKS ================= -->
+  <section class="view" id="v-checks">
+    <div class="vhead"><div><h2>Checks</h2><p class="sub">Things in today's files that do not line up. Each one says what to do and how much it can move the balance.</p></div></div>
+    <div class="card" id="checkList"></div>
+    <div class="card" style="margin-top:16px"><div class="vhead" style="margin-bottom:10px"><div><h2>Supplier follow-up</h2><p class="sub">Ready to paste into an email to purchasing.</p></div><div class="right"><button class="btn" id="noteCopy" type="button">Copy</button><button class="btn" id="noteDl" type="button">⬇ Download .txt</button></div></div><textarea class="note" id="note" readonly></textarea></div>
+  </section>
+
+  <!-- ================= PRINT SHEET ================= -->
+  <section class="view" id="v-sheet">
+    <div class="vhead noprint"><div><h2>Print sheet</h2><p class="sub">One page for the morning meeting, in the same order the planner reads it out.</p></div><div class="right"><button class="btn pri" id="btnPrint" type="button">🖨 Print</button></div></div>
+    <div class="sheet" id="sheet"></div>
+  </section>
+
+  <!-- ================= INPUTS ================= -->
+  <section class="view" id="v-inputs">
+    <div class="vhead"><div><h2>Inputs</h2><p class="sub">The morning's files, read as they come from the plant. Replace any file and everything recalculates. Nothing leaves this page.</p></div></div>
+    <div class="slots" id="slots"></div>
+    <div class="card" style="margin-top:16px"><h3>Settings</h3><div class="settings" id="settings"></div><p class="sub" style="margin-top:10px">Demo values. A–C batches: round up (part batch counts as a batch). Line D batches: round to the nearest.</p></div>
+    <div class="card" style="margin-top:16px"><h3>How the number is worked out</h3><div class="flow">
+      <div><b>1 · Cut the schedules</b>Count batches from the top of each line's sheet. Same formula back-to-back is one group. The batch being mixed counts as used.</div>
+      <div><b>2 · Cream still needed</b>Remaining batches of this week, plus every sheet of next week. A line already on next week has this week cleared.</div>
+      <div><b>3 · Tankers on the way</b>Every PO not received, not rejected and not cancelled: at the dock, late or due later, times the tanker size.</div>
+      <div><b>4 · Balance</b>Cream in tanks + tankers on the way − cream still needed, shown in tankers.</div></div></div>
+  </section>
+</main>
+<div id="tip"></div>
+<div id="presCard" role="dialog" aria-label="Presentation"><div class="pt"><span>Cream Tanker Balance · walkthrough</span><span id="presN"></span></div><h3 id="presT"></h3><p id="presP"></p><div class="pb"><button type="button" id="presBack">◀ Back</button><button type="button" class="nx" id="presNext">Next ▶</button><button type="button" id="presExit">✕ Exit</button><span class="k">← → · Space · Esc</span></div></div>
+
+<script>
+/* =====================================================================
+   Cream Tanker Balance: the planner's morning cream check, in one page.
+   Reads: weekly production schedules (xlsx), cream PO forms (xlsx), cream receiving log (xlsx),
+   tank readings (xlsx), line reports (text), purchasing updates (text).
+   ===================================================================== */
+const CT = (function(){
+  const S = { files:{}, sched:[], forms:[], recv:[], tanks:[], tanksBase:[], reports:'', updates:'',
+              set:{ tanker:48000, batchABC:8000, batchD:16000, creamBF:40 }, M:null, view:'balance', cutLine:'A', cutWeek:0, tkWeek:'all', grpSheet:null };
+  const $ = id => document.getElementById(id);
+  const f0 = v => Math.round(v||0).toLocaleString('en-US');
+  const sgn = v => (v<0?'−':v>0?'+':'') + f0(Math.abs(v));
+  const t1 = v => { const r = Math.round(v*10)/10; return (r<0?'−':'') + Math.abs(r).toFixed(1); };
+  const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const NOW = () => new Date();
+  const dfmt = d => d ? d.toLocaleDateString('en-US',{weekday:'short',month:'numeric',day:'numeric'}) + ' ' + d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}) : '–';
+  const dshort = d => d ? (d.getMonth()+1)+'/'+d.getDate() : '';
+  const rmin = d => new Date(Math.round(d.getTime() / 6e4) * 6e4);
+  const toDate = v => { if (v instanceof Date) return rmin(v); if (typeof v === 'number') return new Date(Math.round((v - 25569) * 864e5) + new Date(Math.round((v - 25569) * 864e5)).getTimezoneOffset()*6e4); if (typeof v === 'string' && v.trim()) { const d = new Date(v); return isNaN(d) ? null : d; } return null; };
+  const rowsOf = ws => XLSX.utils.sheet_to_json(ws, { header:1, raw:true, defval:null });
+
+  /* ---------------- parsers (one per input) ---------------- */
+  const P = {
+    schedule(wb, name){
+      const out = { name, sheets:[] };
+      for (const sn of wb.SheetNames) {
+        if (!/^[1-6][A-D]$/.test(sn)) continue;
+        const R = rowsOf(wb.Sheets[sn]); const head = R[0] || [];
+        const start = toDate(head[18]); const rows = [];
+        for (let i = 2; i < Math.min(R.length, 112); i++) { const r = R[i] || [];
+          if (r[1] && typeof r[10] === 'number' && r[10] > 0) rows.push({ code:String(r[1]), desc:String(r[2]||''), formula:String(r[3]||'').trim(), cases:r[10], lbs:+r[17]||0, start:toDate(r[18]) }); }
+        out.sheets.push({ sheet:sn, line:sn[1], no:+sn[0], start, rows });
+      }
+      const starts = out.sheets.map(s => s.start).filter(Boolean).sort((a,b)=>a-b);
+      out.first = starts[0] || null;
+      const m = name.match(/wk(\d+)/i); out.week = m ? +m[1] : null;
+      return out;
+    },
+    form(wb, name){
+      const R = rowsOf(wb.Sheets[wb.SheetNames[0]]); let week = null, h = -1;
+      R.forEach((r,i) => { (r||[]).forEach((c,j) => { if (String(c||'').trim() === 'Week') { const m = String((r||[])[j+1]||'').match(/W\s*(\d+)/i); if (m) week = +m[1]; } }); if (h < 0 && /^Order/i.test(String((r||[])[0]||''))) h = i; });
+      const pos = [];
+      for (let i = h + 1; i < R.length; i++) { const r = R[i] || []; const po = String(r[0]||'').match(/\d{5,7}/); if (!po) continue;
+        const w = String(r[1]||'').match(/Weight-\s*([\d,]+)/i);
+        pos.push({ po:po[0], week, sup:String(r[2]||'').trim(), eta:toDate(r[3]), lbs: w ? +w[1].replace(/,/g,'') : 0 }); }
+      return { name, week, pos };
+    },
+    receiving(wb, name){
+      const sn = wb.SheetNames.find(s => /RECEIV|RECIEV/i.test(s)) || wb.SheetNames[0]; const R = rowsOf(wb.Sheets[sn]);
+      const h = R.findIndex(r => (r||[]).some(c => /Delivery Date/i.test(String(c||'')))); const H = (R[h]||[]).map(x => String(x||''));
+      const ci = k => H.findIndex(x => new RegExp(k,'i').test(x));
+      const c = { d:ci('Delivery Date'), t:ci('Delivery Time'), sup:ci('Supplier|Origin'), tr:ci('Trailer'), po:ci('^PO|Lot/Supplier'), de:ci('Destination'), wt:ci('Weight'), tp:ci('Temp') };
+      const out = [];
+      for (let i = h + 1; i < R.length; i++) { const r = R[i] || []; if (!r[c.d]) continue;
+        let when = toDate(r[c.d]); const tt = r[c.t];
+        if (when && typeof tt === 'number') when = new Date(when.getFullYear(), when.getMonth(), when.getDate(), 0, Math.round(tt * 1440));
+        else if (when && tt instanceof Date) when = new Date(when.getFullYear(), when.getMonth(), when.getDate(), tt.getHours(), tt.getMinutes());
+        const po = String(r[c.po]||'').match(/\d{5,7}/);
+        out.push({ when, sup:String(r[c.sup]||'').trim(), trailer:String(r[c.tr]||''), po: po ? po[0] : '', dest:String(r[c.de]||'').trim(), lbs:+r[c.wt]||0, temp:r[c.tp] }); }
+      return out;
+    },
+    tanks(wb){
+      const R = rowsOf(wb.Sheets[wb.SheetNames[0]]); const h = R.findIndex(r => (r||[]).some(c => /^Tank$/i.test(String(c||'').trim())));
+      const out = [];
+      for (let i = h + 1; i < R.length; i++) { const r = R[i] || []; if (!r[1]) continue; out.push({ area:String(r[0]||''), tank:String(r[1]), lbs: typeof r[2] === 'number' ? r[2] : null }); }
+      return out;
+    },
+    reports(text){
+      const out = {};
+      for (const ln of String(text).split(/\r?\n/)) {
+        const m = ln.match(/^\s*Line\s+([A-D])\b[^:]*:\s*(.*)$/i); if (!m) continue; const L = m[1].toUpperCase(), t = m[2];
+        const sch = t.match(/Schedule\s*#?\s*(\d+)/i), mixed = t.match(/(?:mixed\s+to|made)\s+(?:batch\s*)?#?\s*(\d+)/i);
+        const mixing = /\bmixing\b/i.test(t), next = /next\s+week/i.test(t);
+        out[L] = { line:L, schedule: sch ? +sch[1] : null, mixed: mixed ? +mixed[1] : 0, mixing, next, used: (mixed ? +mixed[1] : 0) + (mixing ? 1 : 0), raw:t.trim() };
+      }
+      return out;
+    },
+    updates(text){
+      const out = [];
+      for (const ln of String(text).split(/\r?\n/)) { const m = ln.match(/PO\s*#?\s*(\d{5,7})/i); if (!m) continue;
+        const kind = /reinstat|back on/i.test(ln) ? 'reinstated' : /cancel/i.test(ln) ? 'cancelled' : /late/i.test(ln) ? 'late' : 'note';
+        out.push({ po:m[1], kind, raw:ln.trim() }); }
+      return out;
+    }
+  };
+
+  /* ---------------- the calculation ---------------- */
+  function creamShare(formula){ const m = String(formula).match(/^\s*(\d+(?:\.\d+)?)/); const v = m ? +m[1] : 0; return (v >= 10 && v <= 40) ? v / S.set.creamBF : 0; }
+  function groups(sheet){
+    const g = [];
+    for (const r of sheet.rows) { const cream = r.lbs * creamShare(r.formula);
+      const last = g[g.length - 1];
+      if (last && last.formula === r.formula) { last.rows.push(r); last.lbs += r.lbs; last.cream += cream; }
+      else g.push({ formula:r.formula, rows:[r], lbs:r.lbs, cream }); }
+    for (const x of g) x.batches = Math.max(1, sheet.line === 'D' ? Math.round(x.lbs / S.set.batchD) : Math.ceil(x.lbs / S.set.batchABC));
+    return g;
+  }
+  function compute(){
+    const now = NOW(), size = S.set.tanker;
+    const weeks = [...S.sched].sort((a,b) => (a.first||0) - (b.first||0));
+    const rep = P.reports(S.reports), upd = P.updates(S.updates);
+    const cutSheets = [];
+    weeks.forEach((wk, wi) => {
+      for (const sh of wk.sheets) {
+        const r = rep[sh.line] || {}; const repWeek = r.next ? 1 : 0;
+        const g = groups(sh); const tot = g.reduce((a,x) => a + x.batches, 0); const cream = g.reduce((a,x) => a + x.cream, 0);
+        let status, used = 0;
+        if (r.schedule == null) { status = wi === 0 && sh.start && sh.start < now ? 'unknown' : 'torun'; }
+        else if (wi < repWeek || (wi === repWeek && sh.no < r.schedule)) { status = 'done'; used = tot; }
+        else if (wi === repWeek && sh.no === r.schedule) { status = 'now'; used = Math.min(tot, r.used); }
+        else status = 'torun';
+        let k = used, left = 0; for (const x of g) { x.used = Math.min(k, x.batches); k -= x.used; x.left = x.cream * (x.batches - x.used) / x.batches; left += x.left; }
+        cutSheets.push({ wk:wi, week:wk.week, file:wk.name, sheet:sh.sheet, line:sh.line, no:sh.no, start:sh.start, rows:sh.rows.length, groups:g, batches:tot, used, cream, left, status, report:r });
+      }
+    });
+    const need = cutSheets.reduce((a,s) => a + s.left, 0);
+    const needWk = [0,1].map(w => cutSheets.filter(s => s.wk === w).reduce((a,s) => a + s.left, 0));
+    const byLine = {}; for (const L of 'ABCD') byLine[L] = cutSheets.filter(s => s.line === L).reduce((a,s) => a + s.left, 0);
+    // tankers
+    const cancelled = new Set(), reinst = new Set(), lateNote = {};
+    for (const u of upd) { if (u.kind === 'cancelled') cancelled.add(u.po); if (u.kind === 'reinstated') { reinst.add(u.po); cancelled.delete(u.po); } if (u.kind === 'late') lateNote[u.po] = u.raw; }
+    const recvBy = {}; for (const r of S.recv) if (r.po) recvBy[r.po] = r;
+    const pos = []; S.forms.forEach(f => f.pos.forEach(p => pos.push({ ...p, file:f.name })));
+    const known = new Set(pos.map(p => p.po));
+    const tk = pos.map(p => { const r = recvBy[p.po]; let st, note = '';
+      if (cancelled.has(p.po)) { st = 'cancelled'; note = (upd.find(u => u.po === p.po && u.kind === 'cancelled') || {}).raw || ''; }
+      else if (r && /reject/i.test(r.dest)) st = 'rejected';
+      else if (r && (!r.dest || /pending/i.test(r.dest))) { st = 'dock'; note = 'Arrived ' + dfmt(r.when) + ', not yet unloaded'; }
+      else if (r) { st = 'tanks'; note = 'Into ' + r.dest + ' · ' + dfmt(r.when); }
+      else if (p.eta && p.eta < now) { st = 'late'; note = lateNote[p.po] ? lateNote[p.po].replace(/^.*?:\s*(?=PO)/, '') : 'Due ' + dfmt(p.eta) + ', not received'; }
+      else st = 'later';
+      return { ...p, st, note, recv:r || null, flag:false }; });
+    // arrivals with no PO on the paperwork: suggest the open PO from the same supplier, nearest weight and due time
+    const unmatched = S.recv.filter(r => !r.po || !known.has(r.po)).map(r => {
+      const cands = tk.filter(t => ['late','later'].includes(t.st) && t.sup.toLowerCase() === r.sup.toLowerCase() && t.eta && Math.abs(t.eta - r.when) < 12 * 36e5)
+        .map(t => ({ t, score: Math.abs(t.lbs - r.lbs) / Math.max(1, t.lbs) * 100 + Math.abs(t.eta - r.when) / 36e5 / 6 })).sort((a,b) => a.score - b.score);
+      const best = cands[0] ? cands[0].t : null;
+      if (best) { best.st = 'dock'; best.flag = true; best.note = 'Arrived ' + dfmt(r.when) + ' with no PO on the paperwork · matched by supplier, weight and due time'; best.recv = r; }
+      return { r, best, alt: cands.slice(1, 3).map(c => c.t.po) };
+    });
+    const count = st => tk.filter(t => t.st === st).length;
+    const incoming = tk.filter(t => ['dock','late','later'].includes(t.st));
+    const tanks = S.tanks.reduce((a,t) => a + (t.lbs || 0), 0);
+    const bal = tanks + incoming.length * size - need;
+    // checks
+    const ck = [];
+    const missingTanks = S.tanks.filter(t => t.lbs == null);
+    for (const u of unmatched) ck.push(u.best
+      ? { sev:'act', t:'Load arrived with no PO', d:`${u.r.sup} · trailer ${u.r.trailer} · ${f0(u.r.lbs)} lbs at ${dfmt(u.r.when)}. Best match: PO ${u.best.po} (due ${dfmt(u.best.eta)}, ${f0(u.best.lbs)} lbs on the form)${u.alt.length ? '; next closest ' + u.alt.join(', ') : ''}.`, todo:`Ask ${u.r.sup} to confirm PO ${u.best.po} and send the bill of lading.`, eff:'0.0', effT:'already counted as at the dock' }
+      : { sev:'act', t:'Load arrived with no PO, no match', d:`${u.r.sup} · ${f0(u.r.lbs)} lbs at ${dfmt(u.r.when)}. No open PO from this supplier near that time.`, todo:'Ask purchasing which PO this load is on.', eff:'+' + (u.r.lbs / size).toFixed(1), effT:'not counted yet' });
+    for (const t of tk.filter(t => t.st === 'late')) ck.push({ sev:'act', t:'Tanker late', d:`PO ${t.po} · ${t.sup} · due ${dfmt(t.eta)}. ${lateNote[t.po] ? 'Purchasing: ' + lateNote[t.po].replace(/^.*?:\s*(?=PO)/, '') : 'No update yet.'}`, todo:'Confirm the new arrival time with the supplier.', eff:'−1.0', effT:'if it does not come' });
+    for (const t of missingTanks) ck.push({ sev:'watch', t:'Tank not read', d:`${t.tank} (${t.area}) has no reading this morning, so it counts as empty.`, todo:'Get the reading from the line lead and enter it on the Tanks page.', eff:'+' + (20000 / size).toFixed(1), effT:'per 20,000 lbs found' });
+    for (const t of tk.filter(t => t.st === 'tanks')) { const d = t.recv.lbs - t.lbs; if (t.lbs && Math.abs(d) / t.lbs > 0.02) ck.push({ sev:'watch', t:'Received weight off the form', d:`PO ${t.po} · ${t.sup}: ${f0(t.recv.lbs)} lbs received against ${f0(t.lbs)} on the form (${sgn(d)} lbs, ${d < 0 ? '−' : '+'}${Math.abs(d / t.lbs * 100).toFixed(1)}%).`, todo:'Check the scale ticket before the invoice is approved.', eff:'0.0', effT:'already in the tank reading' }); }
+    for (const t of tk.filter(t => t.st === 'cancelled')) ck.push({ sev:'info', t:'PO cancelled', d:`PO ${t.po} · ${t.sup} · was due ${dfmt(t.eta)}. ${t.note}`, todo:'Already left out of the balance.', eff:'0.0', effT:'already left out' });
+    for (const L of 'ABCD') { const r = rep[L]; if (!r || r.schedule == null) ck.push({ sev:'watch', t:'No line report', d:`Line ${L} has no report this morning, so none of its schedule is cut.`, todo:'Ask the line for its batch number.', eff:'?', effT:'' });
+      else { const s = cutSheets.find(x => x.line === L && x.status === 'now'); if (!s) ck.push({ sev:'watch', t:'Report does not match the files', d:`Line ${L} says schedule ${r.schedule}, which is not on the loaded schedules.`, todo:'Load the newer schedule revision.', eff:'?', effT:'' });
+        else if (r.mixed > s.batches) ck.push({ sev:'watch', t:'Report is past the end of the sheet', d:`Line ${L} says batch ${r.mixed}, sheet ${s.sheet} has ${s.batches}.`, todo:'Check the schedule revision on the line.', eff:'?', effT:'' }); } }
+    const sevOrder = { act:0, watch:1, info:2 }; ck.sort((a,b) => sevOrder[a.sev] - sevOrder[b.sev]);
+    S.M = { now, size, cutSheets, need, needWk, byLine, tk, incoming:incoming.length, tanks, bal, ck, unmatched, rep, counts:{ tanks:count('tanks'), dock:count('dock'), late:count('late'), later:count('later'), cancelled:count('cancelled'), rejected:count('rejected') }, weeks:weeks.map(w => w.week), missingTanks };
+    return S.M;
+  }
+
+  /* ---------------- rendering ---------------- */
+  const tip = $('tip');
+  function bindTips(root){ root.querySelectorAll('[data-tip]').forEach(el => { el.addEventListener('mousemove', e => { tip.innerHTML = el.dataset.tip; tip.style.display = 'block'; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 10); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 16) + 'px'; }); el.addEventListener('mouseleave', () => { tip.style.display = 'none'; }); }); }
+  const balText = M => `${t1(M.bal / M.size)} tankers (${M.bal < 0 ? '−' : ''}${f0(Math.abs(M.bal))} lbs ÷ ${f0(M.size)} lbs per tanker)`;
+  function render(){
+    const M = compute();
+    $('asofTxt').textContent = dfmt(M.now);
+    $('cntTk').textContent = M.incoming; $('cntCk').textContent = M.ck.filter(c => c.sev !== 'info').length;
+    renderBalance(M); renderCut(M); renderTankers(M); renderTanks(M); renderChecks(M); renderSheet(M); renderInputs();
+  }
+  function renderBalance(M){
+    const short = M.bal < 0, tk = M.bal / M.size;
+    $('verdict').innerHTML = short ? `<span class="verdict p-bad">▼ Short · order about ${Math.ceil(-tk)} more tanker${Math.ceil(-tk) > 1 ? 's' : ''}</span>` : `<span class="verdict p-good">✓ Covered · about ${Math.floor(tk)} spare</span>`;
+    $('bigNum').innerHTML = `${t1(tk)}<small>tankers</small>`; $('bigNum').style.color = short ? 'var(--bad)' : 'var(--good)';
+    $('formula').innerHTML = `<b>${balText(M)}</b>`;
+    const late = M.counts.late, tnr = M.missingTanks.length;
+    $('heroNote').innerHTML = `${f0(M.tanks)} lbs in tanks and ${M.incoming} tankers on the way, against ${f0(M.need)} lbs still to be mixed this week and next.` + (late || tnr ? ` <b>${[late ? late + ' tanker' + (late > 1 ? 's' : '') + ' late' : '', tnr ? tnr + ' tank not read' : ''].filter(Boolean).join(' · ')}</b>, see Checks.` : '');
+    const wkIn = w => M.tk.filter(t => t.week === w && ['dock','late','later'].includes(t.st)).length;
+    $('heroWeeks').innerHTML = `<table class="t"><thead><tr><th>Week</th><th class="r">Still to mix</th><th class="r">Tankers on the way</th></tr></thead><tbody>${M.weeks.map((w, i) => `<tr><td><b>Week ${w}</b> <span style="color:var(--muted)">${i ? 'next week' : 'this week'}</span></td><td class="r num">${t1(M.needWk[i] / M.size)} tk</td><td class="r num">${wkIn(w)}</td></tr>`).join('')}</tbody></table>`;
+    // waterfall
+    const bars = [ { l:'In tanks now', s:'this morning\'s readings', v:M.tanks, kind:'pos', tip:`<b>${f0(M.tanks)} lbs</b><br>${S.tanks.filter(t => t.lbs).length} tanks read at the shift change${M.missingTanks.length ? '<br>' + M.missingTanks.map(t => t.tank).join(', ') + ' not read (counted as 0)' : ''}` },
+      { l:'Tankers on the way', s:`${M.incoming} × ${f0(M.size)} lbs`, v:M.incoming * M.size, kind:'pos', tip:`<b>${M.incoming} tankers · ${f0(M.incoming * M.size)} lbs</b><br>${M.counts.dock} at the dock · ${M.counts.late} late · ${M.counts.later} due later<br>${M.counts.cancelled} cancelled, left out` },
+      { l:`Week ${M.weeks[0] || ''} still to mix`, s:'after the cut', v:-M.needWk[0], kind:'neg', tip:`<b>${f0(M.needWk[0])} lbs</b><br>batches not yet mixed on this week's schedules` },
+      { l:`Week ${M.weeks[1] || ''} schedules`, s:'all sheets', v:-M.needWk[1], kind:'neg', tip:`<b>${f0(M.needWk[1])} lbs</b><br>every sheet of next week's schedule` } ];
+    const W = 860, H = 330, padL = 64, padR = 16, padT = 26, padB = 58, n = bars.length + 1, cw = (W - padL - padR) / n, bw = Math.min(96, cw * .6);
+    let run = 0; const steps = bars.map(b => { const y0 = run; run += b.v; return { ...b, y0, y1:run }; });
+    const top = Math.max(...steps.map(s => Math.max(s.y0, s.y1)), 0), bot = Math.min(...steps.map(s => Math.min(s.y0, s.y1)), M.bal, 0);
+    const span = top - bot || 1, y = v => padT + (H - padT - padB) * (top - v) / span;
+    const nice = (() => { const raw = span / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= raw); })();
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cream balance waterfall">`;
+    for (let v = Math.ceil(bot / nice) * nice; v <= top; v += nice) svg += `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#c2c9cf' : '#eceff1'}" stroke-width="1"/><text x="${padL - 10}" y="${y(v) + 4}" text-anchor="end" font-size="11.5" fill="#66727d" class="num">${v === 0 ? '0' : (v / 1e6).toFixed(Math.abs(nice) < 1e6 ? 1 : 0) + 'M'}</text>`;
+    steps.forEach((s, i) => { const x = padL + i * cw + (cw - bw) / 2, yt = y(Math.max(s.y0, s.y1)), yb = y(Math.min(s.y0, s.y1)), col = s.kind === 'pos' ? '#2f6b73' : '#8795a1';
+      svg += `<g data-tip="${esc(s.tip)}" style="cursor:default"><rect x="${x - 6}" y="${padT}" width="${bw + 12}" height="${H - padT - padB}" fill="transparent"/><rect x="${x}" y="${yt}" width="${bw}" height="${Math.max(2, yb - yt)}" rx="4" fill="${col}"/></g>`;
+      if (i < steps.length) { const nx = padL + (i + 1) * cw + (cw - bw) / 2; svg += `<line x1="${x + bw}" x2="${nx}" y1="${y(s.y1)}" y2="${y(s.y1)}" stroke="#9aa6b0" stroke-dasharray="3 3"/>`; }
+      svg += `<text x="${x + bw / 2}" y="${yt - 7}" text-anchor="middle" font-size="12.5" font-weight="650" fill="#1c2228" class="num">${s.v > 0 ? '+' : '−'}${(Math.abs(s.v) / 1e6).toFixed(2)}M</text>`;
+      svg += `<text x="${x + bw / 2}" y="${H - padB + 20}" text-anchor="middle" font-size="12.5" font-weight="650" fill="#1c2228">${esc(s.l)}</text><text x="${x + bw / 2}" y="${H - padB + 36}" text-anchor="middle" font-size="11.5" fill="#66727d">${esc(s.s)}</text>`; });
+    const xr = padL + steps.length * cw + (cw - bw) / 2, yr0 = y(Math.max(0, M.bal)), yr1 = y(Math.min(0, M.bal));
+    svg += `<g data-tip="<b>${esc(balText(M))}</b>"><rect x="${xr}" y="${yr0}" width="${bw}" height="${Math.max(3, yr1 - yr0)}" rx="4" fill="${M.bal < 0 ? '#b43a31' : '#1e7a46'}"/></g>`;
+    svg += `<text x="${xr + bw / 2}" y="${yr0 - 8}" text-anchor="middle" font-size="13" font-weight="750" fill="${M.bal < 0 ? '#b43a31' : '#1e7a46'}" class="num">${t1(M.bal / M.size)} tankers</text>`;
+    svg += `<text x="${xr + bw / 2}" y="${H - padB + 20}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1c2228">Balance</text><text x="${xr + bw / 2}" y="${H - padB + 36}" text-anchor="middle" font-size="11.5" fill="#66727d" class="num">${M.bal < 0 ? '−' : '+'}${f0(Math.abs(M.bal))} lbs</text></svg>`;
+    $('wf').innerHTML = svg; bindTips($('wf'));
+    $('kpis').innerHTML = [
+      ['In tanks', f0(M.tanks) + ' lbs', `${S.tanks.filter(t => t.lbs).length} of ${S.tanks.length} tanks read`],
+      ['Tankers on the way', M.incoming, `${M.counts.dock} at dock · ${M.counts.late} late · ${M.counts.later} later`],
+      ['Cream still to mix', f0(M.need) + ' lbs', `${t1(M.need / M.size)} tankers of cream`],
+      ['Tankers used so far', M.counts.tanks, `${M.counts.cancelled} cancelled this week and next`]].map(k => `<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+    const mv = M.ck.filter(c => c.sev !== 'info').slice(0, 4);
+    $('moves').innerHTML = mv.length ? mv.map(c => `<li>${sevPill(c.sev)}<div><div class="t">${esc(c.t)}</div><div class="d">${esc(c.d)}</div></div><div class="eff num">${c.eff === '0.0' ? '' : esc(c.eff) + ' tk'}</div></li>`).join('') : '<li><span class="pill p-good">✓ Clear</span><div class="t">Nothing in today\'s files needs a follow-up.</div><div></div></li>';
+    const mx = Math.max(...Object.values(M.byLine), 1);
+    $('lineBars').innerHTML = 'ABCD'.split('').map(L => { const v = M.byLine[L]; return `<div class="row" data-tip="<b>Line ${L}</b><br>${f0(v)} lbs · ${t1(v / M.size)} tankers"><div class="lbl">Line ${L}</div><div class="track"><div class="fill" style="width:${(v / mx * 100).toFixed(1)}%;background:#2f6b73"></div></div><div class="val num">${f0(v)} lbs</div></div>`; }).join('');
+    bindTips($('lineBars'));
+  }
+  const sevPill = s => s === 'act' ? '<span class="pill p-bad"><i>●</i> Act</span>' : s === 'watch' ? '<span class="pill p-warn"><i>▲</i> Watch</span>' : '<span class="pill p-mute"><i>i</i> Info</span>';
+  const stPill = s => ({ done:'<span class="pill p-mute">✓ Done</span>', now:'<span class="pill p-acc">● Mixing now</span>', torun:'<span class="pill p-mute" style="background:#fff;border:1px solid var(--line)">To run</span>', unknown:'<span class="pill p-warn">▲ No report</span>' }[s]);
+  function renderCut(M){
+    $('cutWeek').innerHTML = M.weeks.map((w, i) => `<button type="button" data-w="${i}" class="${S.cutWeek === i ? 'on' : ''}">Week ${w}${i === 0 ? ' · this week' : ' · next week'}</button>`).join('');
+    $('cutWeek').querySelectorAll('button').forEach(b => b.onclick = () => { S.cutWeek = +b.dataset.w; S.grpSheet = null; renderCut(S.M); });
+    $('lineCards').innerHTML = 'ABCD'.split('').map(L => { const r = M.rep[L] || {}; const cur = M.cutSheets.find(s => s.line === L && s.status === 'now');
+      const pct = cur ? cur.used / cur.batches * 100 : 0;
+      return `<div class="card lc ${S.cutLine === L ? 'sel' : ''}" data-l="${L}"><div class="lt"><b>Line ${L}</b>${cur ? stPill('now') : stPill('unknown')}</div>
+        <div class="pos">${cur ? `Sheet <b>${cur.sheet}</b> · batch <b>${cur.used}</b> of ${cur.batches} used` : 'No position'}</div><div class="prog"><i style="width:${pct.toFixed(1)}%"></i></div>
+        <div class="rem">Still needs<b class="num">${f0(M.byLine[L])} lbs</b>${t1(M.byLine[L] / M.size)} tankers, both weeks</div>
+        <div class="raw">“${esc(r.raw || 'no report')}”</div></div>`; }).join('');
+    $('lineCards').querySelectorAll('.lc').forEach(c => c.onclick = () => { S.cutLine = c.dataset.l; S.grpSheet = null; renderCut(S.M); });
+    const L = S.cutLine, list = M.cutSheets.filter(s => s.line === L && s.wk === S.cutWeek);
+    $('cutTitle').textContent = `Line ${L} · week ${M.weeks[S.cutWeek]} sheets`;
+    $('cutSub').textContent = list.length ? `${list.length} sheets · ${f0(list.reduce((a,s) => a + s.cream, 0))} lbs of cream on the schedule, ${f0(list.reduce((a,s) => a + s.left, 0))} still to mix. Click a sheet for its batches.` : 'No sheets for this line.';
+    if (!S.grpSheet || !list.some(s => s.sheet === S.grpSheet)) S.grpSheet = (list.find(s => s.status === 'now') || list.find(s => s.cream > 0) || list[0] || {}).sheet;
+    $('cutTable').innerHTML = `<table class="t"><thead><tr><th>Sheet</th><th>Status</th><th>Starts</th><th class="r">Rows</th><th class="r">Batches</th><th class="r">Used</th><th class="r">Cream on sheet</th><th class="r">Still to mix</th></tr></thead><tbody>${list.map(s => `<tr class="click ${s.sheet === S.grpSheet ? 'sel' : ''}" data-s="${s.sheet}"><td><b>${s.sheet}</b></td><td>${stPill(s.status)}</td><td>${dfmt(s.start)}</td><td class="r num">${s.rows}</td><td class="r num">${s.batches}</td><td class="r num">${s.used}</td><td class="r num">${f0(s.cream)}</td><td class="r num"><b>${f0(s.left)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="6">Total</td><td class="r num">${f0(list.reduce((a,s) => a + s.cream, 0))}</td><td class="r num">${f0(list.reduce((a,s) => a + s.left, 0))}</td></tr></tfoot></table>`;
+    $('cutTable').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { S.grpSheet = tr.dataset.s; renderCut(S.M); });
+    const sh = list.find(s => s.sheet === S.grpSheet);
+    $('grpTitle').textContent = sh ? `Sheet ${sh.sheet} · batch groups` : 'Batches';
+    if (!sh) { $('grpTable').innerHTML = ''; return; }
+    let cum = 0, cutDone = false;
+    $('grpTable').innerHTML = `<table class="t"><thead><tr><th>#</th><th>Formula</th><th>Items</th><th class="r">Mix lbs</th><th class="r">Batches</th><th class="r">Used</th><th class="r">Cream</th><th class="r">Still to mix</th></tr></thead><tbody>${sh.groups.map((g, i) => { const from = cum + 1; cum += g.batches; const mark = !cutDone && sh.status === 'now' && g.used < g.batches; if (mark) cutDone = true;
+      const part = mark && g.used > 0 && g.used < g.batches;
+      return `<tr class="${mark ? 'cutMark' : ''}"><td class="num">${from}${g.batches > 1 ? '–' + cum : ''}</td><td><b>${esc(g.formula)}</b>${g.cream === 0 ? ' <span class="pill p-mute">no cream</span>' : ''}${mark ? ` <span class="pill p-warn">✂ cut ${part ? 'after batch ' + (from - 1 + g.used) : 'here'}</span>` : ''}</td><td>${g.rows.map(r => esc(r.code)).join(', ')}</td><td class="r num">${f0(g.lbs)}</td><td class="r num">${g.batches}</td><td class="r num">${g.used}</td><td class="r num">${f0(g.cream)}</td><td class="r num"><b>${f0(g.left)}</b></td></tr>`; }).join('')}</tbody></table>`;
+  }
+  const COLS = [ ['dock','At the dock','#2f6b73'], ['late','Late','#b43a31'], ['later','Due later','#8795a1'], ['tanks','In tanks','#1e7a46'], ['cancelled','Cancelled','#c4ccd3'] ];
+  const shown = {};
+  function renderTankers(M){
+    const wks = ['all', ...M.weeks];
+    $('tkWeek').innerHTML = wks.map(w => `<button type="button" data-w="${w}" class="${String(S.tkWeek) === String(w) ? 'on' : ''}">${w === 'all' ? 'Both weeks' : 'Week ' + w}</button>`).join('');
+    $('tkWeek').querySelectorAll('button').forEach(b => b.onclick = () => { S.tkWeek = b.dataset.w === 'all' ? 'all' : +b.dataset.w; renderTankers(S.M); });
+    const list = M.tk.filter(t => S.tkWeek === 'all' || t.week === S.tkWeek);
+    $('board').innerHTML = COLS.map(([k, lab, col]) => { const items = list.filter(t => t.st === k).sort((a,b) => (a.eta||0) - (b.eta||0)); const lim = shown[k] || (k === 'tanks' || k === 'later' ? 8 : 99);
+      return `<div class="col" data-c="${k}"><div class="colH"><span class="dot" style="background:${col}"></span>${lab}<span class="n">${items.length} · ${f0(items.reduce((a,t) => a + (t.recv && k === 'tanks' ? t.recv.lbs : t.lbs), 0))} lbs</span></div>
+        ${items.slice(0, lim).map(t => `<div class="tk ${t.flag ? 'flag' : ''} ${k === 'cancelled' ? 'cx' : ''}"><div class="a"><span>PO ${t.po}</span><span class="num">${f0(k === 'tanks' && t.recv ? t.recv.lbs : t.lbs)}</span></div><div class="b">${esc(t.sup)} · wk ${t.week} · due ${dfmt(t.eta)}</div>${t.note ? `<div class="c">${esc(t.note)}</div>` : ''}</div>`).join('')}
+        ${items.length > lim ? `<div class="more" data-k="${k}">+ ${items.length - lim} more</div>` : ''}</div>`; }).join('');
+    $('board').querySelectorAll('.more').forEach(m => m.onclick = () => { shown[m.dataset.k] = 999; renderTankers(S.M); });
+  }
+  function renderTanks(M){
+    const areas = [...new Set(S.tanks.map(t => t.area))]; const cap = 50000;
+    $('tankGrid').innerHTML = areas.map(a => { const ts = S.tanks.filter(t => t.area === a);
+      return `<div class="card area"><h3><span>${esc(a)}</span><span class="num">${f0(ts.reduce((x,t) => x + (t.lbs || 0), 0))} lbs</span></h3>${ts.map(t => { const i = S.tanks.indexOf(t);
+        return `<div class="tankRow ${t.lbs == null ? 'missing' : ''}"><div><b>${esc(t.tank)}</b>${t.lbs == null ? '<div style="font-size:11.5px;color:var(--warn);font-weight:650">not read</div>' : ''}</div><div class="gauge"><i style="width:${Math.min(100, (t.lbs || 0) / cap * 100).toFixed(1)}%"></i></div><input type="text" inputmode="numeric" data-i="${i}" value="${t.lbs == null ? '' : f0(t.lbs)}" placeholder="not read" aria-label="${esc(t.tank)} pounds"></div>`; }).join('')}</div>`; }).join('');
+    $('tankGrid').querySelectorAll('input').forEach(inp => inp.onchange = () => { const v = inp.value.replace(/[^\d.]/g, ''); S.tanks[+inp.dataset.i].lbs = v === '' ? null : +v; render(); });
+    $('tankTot').textContent = f0(M.tanks) + ' lbs';
+    $('tankBal').innerHTML = `<span style="color:${M.bal < 0 ? 'var(--bad)' : 'var(--good)'}">${t1(M.bal / M.size)} tankers</span>`;
+    $('tankSens').textContent = `Every ${f0(M.size)} lbs found in a tank moves the balance by one tanker. ` + (M.missingTanks.length ? `${M.missingTanks.map(t => t.tank).join(', ')} not read: if it holds 20,000 lbs the balance is ${t1((M.bal + 20000) / M.size)} tankers.` : 'All tanks are read.');
+  }
+  function noteText(M){
+    const late = M.tk.filter(t => t.st === 'late'), um = M.unmatched.filter(u => u.best);
+    const L = [`Subject: Cream tankers · follow-up ${dshort(M.now)}`, '', 'Hi team,', ''];
+    if (um.length) { L.push('Load that arrived without a PO:'); um.forEach(u => L.push(`  - ${u.r.sup}, trailer ${u.r.trailer}, ${f0(u.r.lbs)} lbs at ${dfmt(u.r.when)}. We think it is PO ${u.best.po}. Please confirm and send the bill of lading.`)); L.push(''); }
+    if (late.length) { L.push('Tankers past their due time:'); late.forEach(t => L.push(`  - PO ${t.po}, ${t.sup}, due ${dfmt(t.eta)}. Please confirm the new arrival time.`)); L.push(''); }
+    L.push(`Balance this morning: ${balText(M)}.`); if (M.bal < 0) L.push(`We need about ${Math.ceil(-M.bal / M.size)} more tanker(s) before the end of next week.`);
+    L.push('', 'Thanks,', 'Production Planning'); return L.join('\n');
+  }
+  function renderChecks(M){
+    $('checkList').innerHTML = M.ck.map(c => `<div class="chk"><div>${sevPill(c.sev)}</div><div><div class="t">${esc(c.t)}</div><div class="d">${esc(c.d)}</div><div class="do"><b>Do:</b> ${esc(c.todo)}</div></div><div class="eff">${c.eff === '0.0' ? '<b>0.0</b>' : `<b class="num">${esc(c.eff)}</b>`}${esc(c.effT ? 'tankers · ' + c.effT : '')}</div></div>`).join('') || '<p>No checks.</p>';
+    $('note').value = noteText(M);
+  }
+  function renderSheet(M){
+    const st = k => M.tk.filter(t => t.st === k).length;
+    $('sheet').innerHTML = `<div class="sh"><div><div class="eyebrow">Cream tanker balance</div><h2>Morning sheet · ${M.now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' })}</h2></div><div style="text-align:right;font-size:12px;color:var(--muted)">as of ${M.now.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' })}<br>weeks ${M.weeks.join(' and ')}</div></div>
+      <div class="res" style="color:${M.bal < 0 ? 'var(--bad)' : 'var(--good)'}">${balText(M)}</div>
+      <div style="font-size:13.5px;color:var(--ink2)">${f0(M.tanks)} lbs in tanks + ${M.incoming} tankers on the way (${f0(M.incoming * M.size)} lbs) − ${f0(M.need)} lbs still to mix.</div>
+      <div class="cols"><div><h3>Still to mix</h3><table class="t"><thead><tr><th>Line</th><th>Where it is</th><th class="r">Week ${M.weeks[0]}</th><th class="r">Week ${M.weeks[1]}</th></tr></thead><tbody>${'ABCD'.split('').map(L => { const c = M.cutSheets.find(s => s.line === L && s.status === 'now'); const w = i => M.cutSheets.filter(s => s.line === L && s.wk === i).reduce((a,s) => a + s.left, 0);
+          return `<tr><td><b>${L}</b></td><td>${c ? c.sheet + ' · batch ' + c.used + '/' + c.batches : '–'}</td><td class="r num">${f0(w(0))}</td><td class="r num">${f0(w(1))}</td></tr>`; }).join('')}</tbody><tfoot><tr><td colspan="2">Total</td><td class="r num">${f0(M.needWk[0])}</td><td class="r num">${f0(M.needWk[1])}</td></tr></tfoot></table>
+        <h3 style="margin-top:16px">Tanks</h3><table class="t"><tbody>${S.tanks.map(t => `<tr><td>${esc(t.tank)}</td><td style="color:var(--muted)">${esc(t.area)}</td><td class="r num">${t.lbs == null ? '<b style="color:var(--warn)">not read</b>' : f0(t.lbs)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total</td><td class="r num">${f0(M.tanks)}</td></tr></tfoot></table></div>
+        <div><h3>Tankers</h3><table class="t"><tbody>${[['In tanks (used)', 'tanks'], ['At the dock', 'dock'], ['Late', 'late'], ['Due later', 'later'], ['Cancelled', 'cancelled']].map(([l, k]) => `<tr><td>${l}</td><td class="r num"><b>${st(k)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Counted as on the way</td><td class="r num">${M.incoming}</td></tr></tfoot></table>
+        <h3 style="margin-top:16px">To follow up</h3><table class="t"><tbody>${M.ck.filter(c => c.sev !== 'info').map(c => `<tr><td style="width:64px">${c.sev === 'act' ? '<b style="color:var(--bad)">Act</b>' : '<b style="color:var(--warn)">Watch</b>'}</td><td><b>${esc(c.t)}</b><br><span style="color:var(--muted)">${esc(c.todo)}</span></td></tr>`).join('')}</tbody></table></div></div>
+      <div class="foot">Tanker size ${f0(M.size)} lbs · batches ${f0(S.set.batchABC)} lbs (A–C), ${f0(S.set.batchD)} lbs (D) · cream counted from each formula's butterfat ÷ ${S.set.creamBF}% cream · demo on synthetic data</div>`;
+  }
+  const ROLES = [ ['sched0', 'This week\'s schedule', 'xlsx'], ['sched1', 'Next week\'s schedule', 'xlsx'], ['form0', 'Cream PO form · this week', 'xlsx'], ['form1', 'Cream PO form · next week', 'xlsx'],
+    ['recv', 'Cream receiving log', 'xlsx'], ['tanks', 'Tank readings', 'xlsx'], ['reports', 'Line reports', 'txt'], ['updates', 'Purchasing updates', 'txt'] ];
+  function renderInputs(){
+    $('slots').innerHTML = ROLES.map(([k, lab, ext]) => { const f = S.files[k];
+      return `<div class="slot ${f ? 'ok' : ''}"><div class="ic">${f ? '✓' : '·'}</div><div><div class="n">${lab}</div><div class="f">${f ? esc(f.name) : 'not loaded'}${f ? ` · <span class="r">${esc(f.info)}</span>` : ''}</div></div><label>Replace<input type="file" accept=".${ext}${ext === 'xlsx' ? ',.xlsm,.xls' : ''}" data-k="${k}"></label></div>`; }).join('');
+    $('slots').querySelectorAll('input[type=file]').forEach(inp => inp.onchange = async () => { if (inp.files[0]) { await load(inp.dataset.k, inp.files[0]); render(); } });
+    if (!$('settings').childElementCount) {
+      $('settings').innerHTML = [['tanker', 'Tanker size (lbs)'], ['batchABC', 'Batch size, lines A–C (lbs)'], ['batchD', 'Batch size, line D (lbs)'], ['creamBF', 'Butterfat of the cream (%)']].map(([k, l]) => `<label>${l}<input type="number" data-k="${k}" value="${S.set[k]}"></label>`).join('');
+      $('settings').querySelectorAll('input').forEach(i => i.onchange = () => { const v = +i.value; if (v > 0) { S.set[i.dataset.k] = v; render(); } });
+    }
+  }
+  /* ---------------- file loading ---------------- */
+  async function load(role, file){
+    const isText = /\.txt$/i.test(file.name);
+    if (isText) { const t = await file.text();
+      if (role === 'reports') { S.reports = t; S.files[role] = { name:file.name, info:Object.keys(P.reports(t)).length + ' lines reported' }; }
+      else { S.updates = t; S.files[role] = { name:file.name, info:P.updates(t).length + ' PO updates' }; }
+      return; }
+    const wb = XLSX.read(await file.arrayBuffer(), { type:'array', cellDates:true });
+    if (role.startsWith('sched')) { const sc = P.schedule(wb, file.name); const i = +role.slice(-1); S.sched[i] = sc; S.files[role] = { name:file.name, info:sc.sheets.length + ' sheets · ' + sc.sheets.reduce((a,s) => a + s.rows.length, 0) + ' rows' }; }
+    else if (role.startsWith('form')) { const fm = P.form(wb, file.name); S.forms[+role.slice(-1)] = fm; S.files[role] = { name:file.name, info:fm.pos.length + ' POs · week ' + fm.week }; }
+    else if (role === 'recv') { S.recv = P.receiving(wb, file.name); S.files[role] = { name:file.name, info:S.recv.length + ' loads' }; }
+    else if (role === 'tanks') { S.tanks = P.tanks(wb); S.tanksBase = S.tanks.map(t => ({ ...t })); S.files[role] = { name:file.name, info:S.tanks.length + ' tanks' }; }
+    S.sched = S.sched.filter(Boolean); S.forms = S.forms.filter(Boolean);
+  }
+  /* ---------------- downloads ---------------- */
+  function workbook(){
+    const M = S.M, wb = XLSX.utils.book_new();
+    const add = (name, aoa, widths) => { const ws = XLSX.utils.aoa_to_sheet(aoa); if (widths) ws['!cols'] = widths.map(w => ({ wch:w })); XLSX.utils.book_append_sheet(wb, ws, name); };
+    add('Balance', [['Cream tanker balance', dfmt(M.now)], [], ['Cream in tanks (lbs)', Math.round(M.tanks)], ['Tankers on the way', M.incoming], ['Tanker size (lbs)', M.size], ['Cream on the way (lbs)', M.incoming * M.size],
+      ['Still to mix, week ' + M.weeks[0] + ' (lbs)', Math.round(M.needWk[0])], ['Still to mix, week ' + M.weeks[1] + ' (lbs)', Math.round(M.needWk[1])], ['Balance (lbs)', Math.round(M.bal)], ['Balance (tankers)', Math.round(M.bal / M.size * 10) / 10], [], ['Result', balText(M)]], [34, 56]);
+    add('Schedule cut', [['Week', 'Sheet', 'Line', 'Status', 'Batches', 'Used', 'Cream on sheet (lbs)', 'Still to mix (lbs)'], ...M.cutSheets.map(s => [s.week, s.sheet, s.line, s.status, s.batches, s.used, Math.round(s.cream), Math.round(s.left)])], [7, 7, 6, 10, 9, 7, 20, 18]);
+    add('Tankers', [['PO', 'Week', 'Supplier', 'Due', 'Form lbs', 'Status', 'Received lbs', 'Note'], ...M.tk.map(t => [t.po, t.week, t.sup, t.eta, t.lbs, ({ tanks:'In tanks', dock:'At the dock', late:'Late', later:'Due later', cancelled:'Cancelled', rejected:'Rejected' })[t.st], t.recv ? t.recv.lbs : '', t.note])], [9, 6, 20, 18, 10, 12, 12, 60]);
+    add('Tanks', [['Area', 'Tank', 'Cream (lbs)'], ...S.tanks.map(t => [t.area, t.tank, t.lbs == null ? 'not read' : t.lbs])], [14, 10, 12]);
+    add('Checks', [['Level', 'Check', 'Detail', 'Do', 'Effect (tankers)'], ...M.ck.map(c => [({ act:'Act', watch:'Watch', info:'Info' })[c.sev], c.t, c.d, c.todo, c.eff + (c.effT ? ' · ' + c.effT : '')])], [7, 28, 80, 50, 30]);
+    wb.Props = { Title:'Cream tanker balance', Subject:'Cream tanker balance', Author:'Production Planning', Company:'' };
+    return wb;
+  }
+  function dlXlsx(){ const d = S.M.now; XLSX.writeFile(workbook(), `Cream_Tanker_Balance_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.xlsx`, { compression:true }); }
+  function dlNote(){ const b = new Blob([noteText(S.M)], { type:'text/plain' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'Cream_Tanker_Follow_Up_' + dshort(S.M.now).replace('/', '-') + '.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  /* ---------------- navigation ---------------- */
+  function show(v){ S.view = v; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v)); if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); tip.style.display = 'none'; }
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
+  $('btnXlsx').onclick = dlXlsx; $('noteDl').onclick = dlNote; $('btnPrint').onclick = () => window.print();
+  $('noteCopy').onclick = async () => { const n = $('note'); try { await navigator.clipboard.writeText(n.value); $('noteCopy').textContent = 'Copied ✓'; } catch (e) { n.select(); $('noteCopy').textContent = 'Selected: press Ctrl+C'; } setTimeout(() => { $('noteCopy').textContent = 'Copy'; }, 2200); };
+  $('tankReset').onclick = () => { S.tanks = S.tanksBase.map(t => ({ ...t })); render(); };
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (document.getElementById('v-' + h)) show(h); });
+  return { S, load, render, show, workbook, ROLES, get M(){ return S.M; } };
+})();
+</script>
+
+<!-- ============ demo: loader, walkthrough, bottom bar (not part of the tool) ============ -->
+<div id="loadScr"><div class="box"><div class="logo">CT</div><h2>Cream Tanker Balance</h2><p>Reading the sample plant's morning files · Wed Oct 14, 2026, 9:30 AM</p><ul id="loadList"></ul></div></div>
+<div id="demoBar"><b>Cream Tanker Balance</b><span class="demoPill">demo · synthetic data</span><span id="demoStatus">Loading the sample plant…</span><span class="right"><a href="../index.html">All tools</a><a href="./README.html">How it works</a></span></div><div id="demoProgress"></div>
+<script id="demoManifest" type="application/json">{"files":[["sched0","Production-Week-wk42-2026-10-10.xlsx"],["sched1","Production-Week-wk43-2026-10-17.xlsx"],["form0","Cream_PO_Form_wk42.xlsx"],["form1","Cream_PO_Form_wk43.xlsx"],["recv","Cream_Receiving_Log_wk42.xlsx"],["tanks","Tank_Readings_10-14.xlsx"],["reports","Line_Reports_10-14.txt"],["updates","Purchasing_Updates.txt"]]}</script>
+<script>
+(function(){
+  const M = JSON.parse(document.getElementById('demoManifest').textContent);
+  const $ = id => document.getElementById(id);
+  const label = Object.fromEntries(CT.ROLES.map(r => [r[0], r[1]]));
+  $('loadList').innerHTML = M.files.map(([k, f]) => `<li id="ld_${k}"><span class="ic">·</span><span>${label[k]}</span><span class="s">waiting</span></li>`).join('');
+  async function run(){
+    try {
+      let n = 0;
+      for (const [k, f] of M.files) { const r = await fetch('data/' + f); if (!r.ok) throw new Error(f + ' ' + r.status);
+        await CT.load(k, new File([await r.arrayBuffer()], f)); n++;
+        const li = $('ld_' + k); li.className = 'ok'; li.querySelector('.ic').textContent = '✓'; li.querySelector('.s').textContent = CT.S.files[k].info;
+        $('demoProgress').style.width = (n / M.files.length * 100) + '%'; }
+      CT.render();
+      const h = location.hash.slice(1); if (document.getElementById('v-' + h)) CT.show(h);
+      $('demoStatus').textContent = 'Sample plant loaded · ' + M.files.length + ' files · as of Wed Oct 14, 2026, 9:30 AM';
+      setTimeout(() => { $('loadScr').classList.add('out'); setTimeout(() => $('loadScr').style.display = 'none', 400); }, navigator.webdriver ? 0 : 900);
+    } catch (e) { $('demoStatus').textContent = 'Could not load the sample data: ' + e.message; console.error(e); }
+  }
+  if (window.XLSX) run(); else window.addEventListener('load', run);
+
+  /* walkthrough for presenting: each step opens a view and frames the part that matters */
+  const STEPS = [
+    { v:'balance', el:'heroCard', t:'One number for the morning call', p:'Cream in the tanks plus the tankers on the way, minus everything the lines still have to mix this week and next. Today the plant is short, so the call is to order more cream.' },
+    { v:'balance', el:'wfCard', t:'Where it comes from', p:'Four bars and the result. What we have and what is coming in, against this week\'s remaining batches and next week\'s schedules. Hover any bar for the detail behind it.' },
+    { v:'cut', el:'lineCards', t:'The schedule cut', p:'Each line reports how far it has mixed. The tool counts batches from the top of the sheet, joins back-to-back runs of the same formula, and drops everything already mixed.' },
+    { v:'cut', el:'grpCard', t:'Batch by batch', p:'The dashed line is the cut. Batches above it are used, the batch being mixed counts as used, and only the cream below the line is still needed.' },
+    { v:'tankers', el:'board', t:'Every tanker, with a status', p:'Each PO on the two weekly forms, matched against the receiving log and purchasing\'s updates. Cancelled loads drop out; a load that came in without a PO is matched by supplier, weight and due time.' },
+    { v:'tanks', el:'tankGrid', t:'Readings you can correct', p:'One tank was not read at the shift change, so it counts as empty. Type the reading when it comes in and the balance updates straight away.' },
+    { v:'checks', el:'checkList', t:'What to follow up', p:'Everything that does not line up, with what to do and how far it can move the balance. The supplier follow-up below is ready to paste into an email.' },
+    { v:'sheet', el:'sheet', t:'One page for the meeting', p:'The same result as a printable sheet, and the whole day as an Excel workbook from the button at the top.' } ];
+  let i = -1, on = false;
+  function go(n){ i = (n + STEPS.length) % STEPS.length; const s = STEPS[i]; CT.show(s.v); document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot'));
+    const el = $(s.el); if (el) { el.classList.add('spot'); const y = el.getBoundingClientRect().top + scrollY - 140; window.scrollTo({ top: Math.max(0, y), behavior:'auto' }); }
+    $('presT').textContent = s.t; $('presP').textContent = s.p; $('presN').textContent = (i + 1) + ' / ' + STEPS.length; }
+  function start(){ on = true; $('presCard').style.display = 'block'; go(0); }
+  function stop(){ on = false; $('presCard').style.display = 'none'; document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot')); }
+  $('btnPresent').onclick = start; $('presNext').onclick = () => go(i + 1); $('presBack').onclick = () => go(i - 1); $('presExit').onclick = stop;
+  document.addEventListener('keydown', e => { if (!on) return; if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(i + 1); } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(i - 1); } else if (e.key === 'Escape') stop(); });
+  window.demoPresent = { start, stop, go };
+})();
+</script>
+</body>
+</html>
