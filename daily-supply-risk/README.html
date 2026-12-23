@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daily Supply Risk · how it works</title><style>
+:root{--bg:#fff;--ink:#1c2228;--muted:#5f6b76;--line:#e3e6e9;--accent:#1f4e55;--accent-soft:#e8f0f0;--tile:#f6f7f8}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 56px}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(20px,2.6vw,26px);font-weight:700;margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
+h3{font-size:18px;font-weight:650}
+p{margin:10px 0;max-width:70ch}a{color:var(--accent);text-decoration:none;border-bottom:1px solid #b9cccd}a:hover{border-color:var(--accent)}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+.links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:14px}.links a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink)}.links a:hover{border-color:var(--accent);color:var(--accent)}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:62ch;margin-top:10px}
+.cards{display:grid;gap:22px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.card img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);background:var(--tile)}
+.card .body{padding:20px 22px 22px}
+.card .body>p.problem{color:var(--muted)}
+.planner{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}.planner li{padding-left:18px;position:relative}.planner li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-block;border-radius:9px;padding:9px 16px;font-weight:600;font-size:15px;border:1px solid var(--accent)}
+.btn.primary{background:var(--accent);color:#fff}.btn.ghost{color:var(--accent);background:var(--bg)}
+.pages{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;font-size:13px}.pages a{background:var(--accent-soft);border:0;border-radius:6px;padding:4px 9px;color:var(--accent)}
+.how{display:grid;gap:10px;margin-top:14px;max-width:70ch}.how div{display:grid;grid-template-columns:28px 1fr;gap:10px}.how b{color:var(--accent);font-variant-numeric:tabular-nums}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.note{background:var(--tile);border-radius:10px;padding:12px 16px;font-size:14px;color:var(--muted);margin-top:14px}
+.readme table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}.readme th,.readme td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}.readme th{background:var(--tile)}
+.readme img{max-width:100%;border:1px solid var(--line);border-radius:10px;margin:8px 0}.readme pre{background:var(--tile);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13px}.readme code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.readme h2{margin-top:40px}.readme ul,.readme ol{padding-left:22px}.readme li{margin:4px 0}.readme blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--tile);color:var(--muted)}
+.tbd{background:#fff4d6;border-radius:4px;padding:0 4px}
+@media (min-width:860px){.cards{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div class="wrap readme">
+<nav class="links" style="margin:0 0 20px"><a href="../index.html">All tools</a><a href="./index.html">Open the demo</a></nav>
+<h1>Daily Supply Risk</h1>
+<p><strong>Every morning: what will we be short in the next 7 to 28 days, does the schedule fix it, and which materials and cans need attention.</strong> One page reads the morning's exports, builds the equivalent-case deficit, the 7-day deficit list, the material coverage and the can count, and writes the emails and the files for the morning supply call.</p>
+<p><img alt="Daily Supply Risk, EQV deficit" src="screenshots/03-eqv-deficit.png" /></p>
+<p><a href="./index.html">Open the demo</a> · it loads the sample plant's morning files and runs the whole day on open (about 40 seconds). The two packs it builds are on the bottom bar.</p>
+<h2>The problem</h2>
+<p>Each morning the product availability report (PA) had to be turned into an answer for the supply call: which items will be short in the next 7, 14, 21 and 28 days, whether this week's and next week's schedule covers them in time for the pickup, whether the materials for those runs are on hand or on order, and what the three contract customers' own plans add that is not on the PA yet. That was several Excel workbooks rebuilt by hand from the same exports, a material check in another file, a can count list in a third, and emails typed from all of them.</p>
+<h2>The pages</h2>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="./index.html#today">Today's run</a></td>
+<td>One drop zone for every morning file: each file is recognised by its content and sent to the boxes that need it. Run all builds every output at once and saves one zip.</td>
+</tr>
+<tr>
+<td>EQV deficit</td>
+<td>Equivalent-case deficit by product line for the next 7, 14, 21 and 28 days, the actual deficit once the contract customers' plans that are not on the PA yet are added, and the deficit added in each period.</td>
+</tr>
+<tr>
+<td>Reviewed 7-Day deficit</td>
+<td>The planner tags each item in the 7-day file SAFE, REVIEW or NOT SAFE with a reason, drops it back in, and gets the reviewed EQV summary, the presentation for the call, a data pack and a check sheet, as one zip.</td>
+</tr>
+<tr>
+<td>Material callouts and coverage</td>
+<td>Can, case, cap, valve and ingredient coverage for the scheduled runs at 7, 14, 21 and 28 days: what is short, by how much, the first run at risk and the next PO.</td>
+</tr>
+<tr>
+<td>Can count</td>
+<td>Which cans the warehouse should count first today and why (on hand, every 1% error in cans, the next run that uses the can), as an Excel list and a counting-team email.</td>
+</tr>
+<tr>
+<td>Emails</td>
+<td>Subject and body for each output, generic or with numbers, ready to copy.</td>
+</tr>
+<tr>
+<td><a href="./index.html#key-account">Key Account Eagle View</a></td>
+<td>One retailer family over 13 weeks: forecast left, open orders, usable stock, scheduled and planned production, week-by-week supply against demand, and the material for the planned runs.</td>
+</tr>
+<tr>
+<td><a href="./index.html#rework">Rework</a></td>
+<td>What can be reworked from which lots to cover a shortage, with shelf life checked.</td>
+</tr>
+<tr>
+<td><a href="./index.html#transaction-check">Transaction Check</a></td>
+<td>Checks that every run cut from the schedule after the ERP update really has a production receipt, so a missing posting does not hide as a 7-day deficit. Prototype.</td>
+</tr>
+<tr>
+<td><a href="./index.html#schedule-material-check">Schedule Material Check</a></td>
+<td>The independent material check for this week's and next week's schedule, run from the same files.</td>
+</tr>
+<tr>
+<td><a href="./index.html#pa-in-compliance">PA In Compliance</a> · <a href="./index.html#cans-not-moving">Cans Not Moving</a> · <a href="./index.html#year-end">Year-End Inventory</a></td>
+<td>Shelf-life compliance of the stock that will ship, cans with no use on the schedule, and the year-end count sheets. These three read the combined ERP data workbook, which the demo does not include, so they open with their inputs only.</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Today's run: every output built from one drop" src="screenshots/02-run-results.png" /></p>
+<p><img alt="Reviewed 7-Day deficit" src="screenshots/04-reviewed-7-day.png" /></p>
+<h2>Where it's used</h2>
+<ul>
+<li>Run every morning before the supply call; the reviewed 7-day file becomes the call's presentation and the EQV summary email.</li>
+<li>The review rules are the planner's own, written down: a run counts only if the schedule finishes it at least a day before the pickup, stock on hold or waiting for rework is flagged for review, and the planner's tag always wins over the tool's.</li>
+<li>The same morning files feed the material check, the can count and the key-account view, so every number in the emails matches.</li>
+</ul>
+<h2>Inputs → logic → outputs</h2>
+<pre><code>Inputs (xlsx)                               Logic                                       Outputs
+──────────────────────────────────          ───────────────────────────────────         ──────────────────────────────
+Product availability (PA)              ─┐   Route each file by its content to the       Daily pack (ZIP): Live PA,
+Equivalent on hand + PO, On hand + PO   │     pages that need it                          EQV deficit summary, 7-day
+Master code, Batching BOM, ERP BOM      │   EQV deficit: PA demand by pickup date       deficit, FG on-hand breakdown,
+All lots, Packaging transition          ├─▶   against stock, in equivalent cases,  ─▶    material coverage, can count
+This week + next week schedules         │     for 7 / 14 / 21 / 28 days                 Reviewed pack (ZIP): reviewed
+Production transactions, Forecasts      │   Schedule cover: runs that finish a day      EQV summary, presentation,
+Difference by account executive         │     before the pickup; actual deficit with    data pack, check sheet
+Three contract-customer plans           │     the customers' plans not on the PA        Emails (generic or numbers)
+Reviewed 7-day file (planner's tags)   ─┘   Material and can need for scheduled runs
+</code></pre>
+<h2>My role</h2>
+<p>I run this every morning. I specified what the call needs to see, the deficit horizons and the equivalent-case basis, how the schedule is allowed to cover a shortage, the SAFE / REVIEW / NOT SAFE rules and the wording of each reason, how the three contract customers' plans are netted, the can count priorities, and the layout of every output file. I checked each release against the morning's numbers before using it on the call.</p>
+<blockquote>
+<p>Designed, specified and validated by me on live production data. Built with an AI coding assistant.</p>
+</blockquote>
+<h2>Tech notes</h2>
+<ul>
+<li>One HTML file, no build step. SheetJS, ExcelJS, xlsx-js-style, JSZip and PptxGenJS run in the browser, served from this folder. The Schedule Material Check and Rework pages are separate apps embedded in the page.</li>
+<li>This demo adds a loader (fetches the sample files, drops them into the tool's own drop zone, presses Run all, then drops in the reviewed 7-day file), a fixed clock (Wed Oct 14, 2026, 9:30 AM), page addresses (<code>#today</code>, <code>#key-account</code>, …) and a bottom bar. Files the tool saves while the demo loads are held and offered on the bottom bar instead of downloading by themselves. The planning logic is unchanged.</li>
+<li>Demo-only presentation changes: the page title and header, the release notes removed from the review box, the file author shown as "Daily Supply Risk", and three old layers inside the embedded Schedule Material Check page that stop with an error on load (the plant version does the same) now log the error instead of stopping the page.</li>
+<li>The three contract-customer plans and the reviewed 7-day file were made for the demo from the sample dataset; the equivalent factor in the on-hand file was filled in as cans per case ÷ 12. See <a href="REPLACEMENTS.md">REPLACEMENTS.md</a>.</li>
+<li>Codes in the demo are <code>A####</code>; materials are five digits.</li>
+</ul>
+</div></body></html>

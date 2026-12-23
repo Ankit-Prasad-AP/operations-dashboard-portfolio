@@ -1,0 +1,50 @@
+{
+ "slug": "daily-supply-risk",
+ "name": "Daily Supply Risk",
+ "order": 4,
+ "version": "v248",
+ "one": "What will be short in the next 7 to 28 days, whether the schedule fixes it, and which materials need attention, every morning.",
+ "problem": "The morning supply call needed the 7 to 28-day deficit, the schedule's cover, the material check and the can count, each rebuilt by hand in a different workbook from the same exports.",
+ "planner": [
+  "One drop zone takes every morning file, recognises each by its content and builds the deficit, material coverage and can count in one run.",
+  "The planner tags the 7-day list SAFE, REVIEW or NOT SAFE; the tool turns it into the reviewed summary, the call presentation and the email.",
+  "Adds the contract customers' plans that are not on the PA yet, so the call sees the actual deficit, not just the PA's."
+ ],
+ "pages": [
+  [
+   "today",
+   "EQV + 7-Day + Material"
+  ],
+  [
+   "key-account",
+   "Key Account Eagle View"
+  ],
+  [
+   "rework",
+   "Rework"
+  ],
+  [
+   "transaction-check",
+   "Transaction Check"
+  ],
+  [
+   "schedule-material-check",
+   "Schedule Material Check"
+  ],
+  [
+   "pa-in-compliance",
+   "PA In Compliance"
+  ],
+  [
+   "cans-not-moving",
+   "Cans Not Moving"
+  ],
+  [
+   "year-end",
+   "Year-End Inventory"
+  ]
+ ],
+ "gif": "screenshots/daily-supply-risk.gif",
+ "demo": "index.html",
+ "readme": "README.html"
+}
