@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Weekly Production Scheduler · how it works</title><style>
+:root{--bg:#fff;--ink:#1c2228;--muted:#5f6b76;--line:#e3e6e9;--accent:#1f4e55;--accent-soft:#e8f0f0;--tile:#f6f7f8}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 56px}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(20px,2.6vw,26px);font-weight:700;margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
+h3{font-size:18px;font-weight:650}
+p{margin:10px 0;max-width:70ch}a{color:var(--accent);text-decoration:none;border-bottom:1px solid #b9cccd}a:hover{border-color:var(--accent)}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+.links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:14px}.links a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink)}.links a:hover{border-color:var(--accent);color:var(--accent)}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:62ch;margin-top:10px}
+.cards{display:grid;gap:22px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.card img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);background:var(--tile)}
+.card .body{padding:20px 22px 22px}
+.card .body>p.problem{color:var(--muted)}
+.planner{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}.planner li{padding-left:18px;position:relative}.planner li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-block;border-radius:9px;padding:9px 16px;font-weight:600;font-size:15px;border:1px solid var(--accent)}
+.btn.primary{background:var(--accent);color:#fff}.btn.ghost{color:var(--accent);background:var(--bg)}
+.pages{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;font-size:13px}.pages a{background:var(--accent-soft);border:0;border-radius:6px;padding:4px 9px;color:var(--accent)}
+.how{display:grid;gap:10px;margin-top:14px;max-width:70ch}.how div{display:grid;grid-template-columns:28px 1fr;gap:10px}.how b{color:var(--accent);font-variant-numeric:tabular-nums}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.note{background:var(--tile);border-radius:10px;padding:12px 16px;font-size:14px;color:var(--muted);margin-top:14px}
+.readme table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}.readme th,.readme td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}.readme th{background:var(--tile)}
+.readme img{max-width:100%;border:1px solid var(--line);border-radius:10px;margin:8px 0}.readme pre{background:var(--tile);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13px}.readme code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.readme h2{margin-top:40px}.readme ul,.readme ol{padding-left:22px}.readme li{margin:4px 0}.readme blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--tile);color:var(--muted)}
+.tbd{background:#fff4d6;border-radius:4px;padding:0 4px}
+@media (min-width:860px){.cards{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div class="wrap readme">
+<nav class="links" style="margin:0 0 20px"><a href="../index.html">All tools</a><a href="./index.html">Open the demo</a></nav>
+<h1>Weekly Production Scheduler</h1>
+<p><strong>Next week's schedule for four filling lines, built from the morning's files, with every changeover checked against the plant's own history.</strong> Drop the daily exports on the page and it works out what has to be made, which line and schedule each run goes on, in what order, with what changeover and how long each takes, then fills the floor's own weekly schedule workbook.</p>
+<p><img alt="Schedule against the floor's own schedule" src="screenshots/04-schedule-vs-floor.png" /></p>
+<p><a href="./index.html">Open the demo</a> · it loads the sample plant on open (a few seconds), runs everything and lands on the schedule. The pages along the top are the same ones a planner steps through; every number can be changed and the week re-runs.</p>
+<h2>The problem</h2>
+<p>The weekly schedule was built by hand. The planner pulled open orders, forecast, on hand and the line rules into a chain of Excel scripts, then the scheduler set the order of runs from experience: which formula can follow which, when a full clean is needed, what has to be isolated, how long each changeover takes. That knowledge sat with one person and in past schedules, not in any file. A wrong order costs line hours or a hold; a missed item means a short order.</p>
+<h2>The pages</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Page</th>
+<th>What the planner gets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Files</td>
+<td>Drop the whole daily set on one bar: each file is recognised by what is inside it and lands in its box. Missing files are named.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Item Line Master</td>
+<td>Every active item and the lines it may run on (Priority / Yes / Non-Priority / No), kept from week to week. New items on the master code are called out.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Calendar &amp; Rules</td>
+<td>Lines, schedules per line and hours, batch minimums, cleaning clock, buffers, and a planner instructions file for one-off conditions (an item held, a line down, a run at a set time).</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Demand &amp; Overrides</td>
+<td>Cases to make per item, built from open orders, forecast and stock, next to each contract customer's own weekly plan. Organic runs only when the cream is in.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Changeover Matrix</td>
+<td>The formula-to-formula matrix: which changeover each pair needs, its minutes, and whether the floor has done it before. A transition can be tried by hand.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Schedule</td>
+<td>The week by line and schedule, re-timed live. Runs can be moved, swapped, re-ordered or edited; each move is checked first. The floor's own schedule for the same week is shown as an answer key.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Item View</td>
+<td>One item: its lines, forecast, how its cases to make were built, where it landed this week and its run history.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Item Dashboard</td>
+<td>In the plant this page hosts the item dashboard. In the portfolio it links to the <a href="../item-intelligence/index.html">Item Intelligence demo</a>.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Final Check</td>
+<td>Is the week good to go: make-by dates, formula changes the floor has never run, batch sizes, shelf life, template gaps. Then it fills the floor's weekly schedule workbook.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Export</td>
+<td>The final schedule, the floor schedule-line workbook, cases to make, the item line master and the settings, as files.</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Every changeover is checked" src="screenshots/07-final-check.png" /></p>
+<h2>How it decides</h2>
+<pre><code>Daily exports (xlsx)                 Logic (in the browser)                       Outputs
+────────────────────────────         ──────────────────────────────────────       ──────────────────────────
+Product availability (orders)  ─┐    cases to make per item: orders, forecast,    Schedule by line (page 6)
+Forecast, LTO, sold to date     │    stock, buffers, shelf life                   Final check (page 9)
+On hand + POs, equivalent stock │    line choice from the item line master        Floor weekly schedule
+Master code (weights/measures)  ├─▶  order inside each schedule from the      ─▶  workbook (.xlsm)
+Bill of materials               │    changeover matrix: cleaning, isolation,      Final schedule, schedule
+This week's / next week's       │    minutes, run position                        lines, cases to make
+  floor schedules               │    batch minimums, line hours, cleaning clock   (.xlsx)
+Contract customers' plans       │    each line filled to its clock; spare hours   Settings + overrides
+Item line master               ─┘    go to the items with the least cover         (.json)
+</code></pre>
+<ul>
+<li><strong>Changeovers from history.</strong> The matrix holds every formula pair. Where the floor has run a pair before, the tool uses what was done; where it never has, the pair is flagged for review instead of guessed.</li>
+<li><strong>The floor's schedule is the answer key, not an input.</strong> The tool builds its own week and is scored against the floor's: open-order cases not covered, items left under a week of cover, hours used per line.</li>
+<li><strong>One-off conditions in a file.</strong> Holding an item, a line down or a run at a fixed time goes in a small instructions file the page reads, so the tool's logic does not change week to week.</li>
+<li><strong>Nothing leaves the browser.</strong> One HTML file; the files are read in the browser and nothing is stored.</li>
+</ul>
+<h2>My role</h2>
+<p>I plan production at the plant and I am the user of this tool. I decided what it reads, what each page shows, and the rules: line choice, buffers, batch minimums, the cleaning clock, how a schedule is filled, what counts as a safe changeover. I worked out the changeover rules with the plant's scheduler and checked the tool's weeks against what the floor actually ran.</p>
+<blockquote>
+<p>Designed, specified and validated by me on live production data. Built with an AI coding assistant.</p>
+</blockquote>
+<h2>Tech notes</h2>
+<ul>
+<li>One HTML file, no build step, no server. SheetJS and ExcelJS read and write the workbooks in the browser; JSZip fills the floor workbook so its own layout and formulas are kept.</li>
+<li>This demo adds a loader that fetches the sample files from <code>data/</code> on open, fixes the clock to the snapshot morning (Wed Oct 14, 2026), presses <strong>Run everything</strong> and opens the schedule. The planning logic is unchanged.</li>
+<li>Sample data: 486 aerosol items, 4 lines (A–D), the schedule weeks of Oct 10 and Oct 17, 2026, three contract-customer plans, and 41 weeks of past schedules as the history the changeover checks learn from. See <a href="REPLACEMENTS.md">REPLACEMENTS.md</a> for what was replaced and how.</li>
+<li>Codes in the demo are <code>A####</code>; formulas keep their fat percentage and style.</li>
+</ul>
+<footer><p>Designed, specified and validated by me on live production data. Built with an AI coding assistant.</p></footer>
+</div></body></html>
