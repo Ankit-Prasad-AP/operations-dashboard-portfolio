@@ -1,0 +1,42 @@
+{
+ "slug": "13-week-plan",
+ "name": "13-Week Plan",
+ "order": 2,
+ "version": "v480",
+ "one": "A calendar-driven 13-week production plan, with the reason behind every number.",
+ "problem": "The 13-week plan was rebuilt in Excel every week from the same exports, took most of a day, and nobody could say afterwards why a week's number was what it was.",
+ "planner": [
+  "Reads the daily exports plus the two live schedule weeks, locks those weeks exactly as scheduled and plans the eleven after them.",
+  "Applies the period deadlines, the 5-day pickup rule, 90-day formula-family builds, contract-customer plans, shutdown pre-builds and run minimums, in that order.",
+  "Every weekly number traces back to its allocation and engine notes; the output workbook keeps the format the plant already used."
+ ],
+ "pages": [
+  [
+   "",
+   "Plan at a glance"
+  ],
+  [
+   "",
+   "Item × week"
+  ],
+  [
+   "",
+   "Why this number"
+  ],
+  [
+   "",
+   "Line load"
+  ],
+  [
+   "",
+   "Callouts"
+  ],
+  [
+   "",
+   "Plan explorer"
+  ]
+ ],
+ "gif": "screenshots/13-week-plan.gif",
+ "demo": "index.html",
+ "readme": "README.html"
+}

@@ -74,11 +74,24 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 </tr>
 <tr>
 <td>Engine steps</td>
-<td>The tool's own five-step log: inputs check, requirement by period, placement, adjustments, validate &amp; export. Downloads the plan workbook and the handoff file.</td>
+<td>The tool's own five-step log: inputs check, requirement by period, placement, adjustments, validate &amp; export. Downloads the plan workbook.</td>
+</tr>
+<tr>
+<td>Shutdown and holiday versions</td>
+<td>A line shutdown is pre-built in the weeks before it, inside the line's weekly capacity. Holiday versions re-plan the same 13 weeks with the plant closed on chosen days, each as its own file, with a comparison sheet.</td>
+</tr>
+<tr>
+<td>Manual template</td>
+<td>A weekly Excel template with every item and week. A quantity typed there replaces the planned one on the next run, and the run says which rows were manual.</td>
+</tr>
+<tr>
+<td>Plan explorer (page 2)</td>
+<td>Opens a 13-week output file, or the plan just run, and explains item by item how every quantity was planned, with the weekly totals and the data checks.</td>
 </tr>
 </tbody>
 </table>
 <p><img alt="Why this number" src="screenshots/03-why-this-number.png" /></p>
+<p><img alt="Plan explorer" src="screenshots/08-plan-explorer.png" /></p>
 <h2>Where it's used</h2>
 <ul>
 <li>Builds the 13-week master production schedule for 4 lines across 3 sites, refreshed every week.</li>
@@ -94,10 +107,10 @@ Forecast normal + LTO (this + next yr)  │     period, locked weeks, customer p
 Difference by item (OF), Sold-to-date   │   2 Requirement: per period, forecast or      Results view (this page)
 Product availability (open orders)      ├─▶   OF minus sold minus on hand, 5-day   ─▶   Plan workbook (ZIP) in the
 On hand + PO, Equivalent on hand        │     pickup rule for open orders               plant's existing format
-Bill of materials                       │   3 Placement: locked weeks exact, demand     Handoff file (small)
+Bill of materials                       │   3 Placement: locked weeks exact, demand     Shutdown / holiday versions
 This week + next week schedules         │     into open weeks before period deadline    Callouts list
 Three contract-customer plans           │   4 Adjustments: 90-day family builds, run
-Shutdown / holiday settings            ─┘     minimums, batch top-ups, pre-builds
+Shutdown / holiday settings, manual    ─┘     minimums, batch top-ups, pre-builds
                                             5 Validate &amp; export: hard failures, warnings
 </code></pre>
 <h2>My role</h2>
@@ -111,6 +124,7 @@ Shutdown / holiday settings            ─┘     minimums, batch top-ups, pre-b
 <li>This demo adds a loader (fetches the sample files, sets the anchor week, runs the engine), a fixed clock (Oct 14, 2026) and the results view on top of the engine's output. The planning logic is unchanged.</li>
 <li>The three contract-customer plans and next year's forecast files were synthesised in the customers' file layouts from the sample dataset; see <a href="REPLACEMENTS.md">REPLACEMENTS.md</a>.</li>
 <li>Codes in the demo are <code>A####</code>; lines are A–D; capacity settings are the demo's own.</li>
+<li>Built from engine v480. The demo leaves out the planner's own weekly reminders, the file-handoff buttons, the warehouse count panel and one retailer-specific section; nothing in the planning logic is switched off.</li>
 </ul>
 <footer><p>Designed, specified and validated by me on live production data. Built with an AI coding assistant.</p></footer>
 </div></body></html>

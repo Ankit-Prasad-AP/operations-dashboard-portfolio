@@ -21,9 +21,14 @@ The engine runs in five steps and then the results view reads its output:
 | Why this number | For one item: on hand, open orders, forecast vs sold per period, the build per week, the projected week-end stock line, the allocation each week came from and the engine's own notes. |
 | Line load | Cases per line per week against the plan's capacity settings, with shutdown and holiday weeks shaded. |
 | Callouts | Orders above the LTO forecast (not built automatically), LTO seasons with unsold forecast, items with forecast gaps, open orders with no forecast, negative on hand, combo items. |
-| Engine steps | The tool's own five-step log: inputs check, requirement by period, placement, adjustments, validate & export. Downloads the plan workbook and the handoff file. |
+| Engine steps | The tool's own five-step log: inputs check, requirement by period, placement, adjustments, validate & export. Downloads the plan workbook. |
+| Shutdown and holiday versions | A line shutdown is pre-built in the weeks before it, inside the line's weekly capacity. Holiday versions re-plan the same 13 weeks with the plant closed on chosen days, each as its own file, with a comparison sheet. |
+| Manual template | A weekly Excel template with every item and week. A quantity typed there replaces the planned one on the next run, and the run says which rows were manual. |
+| Plan explorer (page 2) | Opens a 13-week output file, or the plan just run, and explains item by item how every quantity was planned, with the weekly totals and the data checks. |
 
 ![Why this number](screenshots/03-why-this-number.png)
+
+![Plan explorer](screenshots/08-plan-explorer.png)
 
 ## Where it's used
 
@@ -42,10 +47,10 @@ Forecast normal + LTO (this + next yr)  │     period, locked weeks, customer p
 Difference by item (OF), Sold-to-date   │   2 Requirement: per period, forecast or      Results view (this page)
 Product availability (open orders)      ├─▶   OF minus sold minus on hand, 5-day   ─▶   Plan workbook (ZIP) in the
 On hand + PO, Equivalent on hand        │     pickup rule for open orders               plant's existing format
-Bill of materials                       │   3 Placement: locked weeks exact, demand     Handoff file (small)
+Bill of materials                       │   3 Placement: locked weeks exact, demand     Shutdown / holiday versions
 This week + next week schedules         │     into open weeks before period deadline    Callouts list
 Three contract-customer plans           │   4 Adjustments: 90-day family builds, run
-Shutdown / holiday settings            ─┘     minimums, batch top-ups, pre-builds
+Shutdown / holiday settings, manual    ─┘     minimums, batch top-ups, pre-builds
                                             5 Validate & export: hard failures, warnings
 ```
 
@@ -61,3 +66,4 @@ I built the weekly plan by hand before this existed and I run this tool every we
 - This demo adds a loader (fetches the sample files, sets the anchor week, runs the engine), a fixed clock (Oct 14, 2026) and the results view on top of the engine's output. The planning logic is unchanged.
 - The three contract-customer plans and next year's forecast files were synthesised in the customers' file layouts from the sample dataset; see [REPLACEMENTS.md](REPLACEMENTS.md).
 - Codes in the demo are `A####`; lines are A–D; capacity settings are the demo's own.
+- Built from engine v480. The demo leaves out the planner's own weekly reminders, the file-handoff buttons, the warehouse count panel and one retailer-specific section; nothing in the planning logic is switched off.
