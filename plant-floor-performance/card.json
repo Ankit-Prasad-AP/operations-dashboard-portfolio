@@ -1,0 +1,48 @@
+{
+ "slug": "plant-floor-performance",
+ "name": "Plant Floor Performance",
+ "order": 2,
+ "version": "v1",
+ "one": "Attainment, speed, downtime and cleaning, line by line and shift by shift.",
+ "status": "prototype",
+ "problem": "Every shift fills in its own Excel scorecard, with downtime typed as free text, so nobody can say across four lines and three shifts which stop costs the most or whether a line is slow or stopped.",
+ "planner": [
+  "See attainment for lines A to D by shift, then click any square to open that shift: items, cans, stops and crew.",
+  "Compare running cans per minute with target, so a speed problem and a downtime problem are not mixed up.",
+  "Rank downtime by category and machine, and see which stops belong to one line and which show up on all of them.",
+  "Split cleaning (CIP) into planned time and time that ran over the allowance."
+ ],
+ "pages": [
+  [
+   "",
+   "Overview"
+  ],
+  [
+   "",
+   "Lines A to D"
+  ],
+  [
+   "",
+   "Speed (CPM)"
+  ],
+  [
+   "",
+   "Items"
+  ],
+  [
+   "",
+   "Downtime"
+  ],
+  [
+   "",
+   "Cleaning (CIP)"
+  ],
+  [
+   "",
+   "Data checks"
+  ]
+ ],
+ "gif": "screenshots/plant-floor-performance.gif",
+ "demo": "index.html",
+ "readme": "README.html"
+}

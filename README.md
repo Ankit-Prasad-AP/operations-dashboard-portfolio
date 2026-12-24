@@ -4,10 +4,11 @@ Public portfolio of Ankit Prasad: production planning tools built by a planner, 
 
 - **Landing page:** `index.html`
 - **[Item Intelligence](item-intelligence/index.html)** — one item, every planning fact, one screen. Twelve pages. [How it works](item-intelligence/README.md)
+- **[Plant Floor Performance](plant-floor-performance/index.html)** — attainment, speed, downtime and cleaning by line and shift. Prototype. [How it works](plant-floor-performance/README.md)
 - **[13-Week Plan](13-week-plan/index.html)** — calendar-driven 13-week production plan with the reason behind every number. [How it works](13-week-plan/README.md)
 
 Each tool folder holds the tool (`index.html`), its sample data (`data/`), screenshots and a GIF (`screenshots/`), `README.md` / `README.html` and `REPLACEMENTS.md`. `SCAN.txt` is the leak scan of the whole site.
 
-Hosting: GitHub Pages from the repository root. Both tools load their `data/` files with `fetch`, so they need to be served over http(s), not opened from disk.
+Hosting: GitHub Pages from the repository root. All three tools load their `data/` files with `fetch`, so they need to be served over http(s), not opened from disk.
 
-Designed, specified and validated by me on live production data. Built with an AI coding assistant.
+Designed and specified by me. Item Intelligence and the 13-Week Plan are validated on live production data; Plant Floor Performance is a prototype. Built with an AI coding assistant.

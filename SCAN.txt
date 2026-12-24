@@ -6,3 +6,10 @@ checks: real item codes (549), real material codes (1870), real names (344), bra
 skipped (third-party library, unmodified, or the owner resume): Ankit_Prasad_Resume.pdf (owner's own resume), item-intelligence/xlsx.full.min.js, 13-week-plan/xlsx.bundle.js
 allowed on the landing page and root README only: the owner's name, GitHub and LinkedIn handles, public email and resume file name
 RESULT: 0 hits
+
+ADDED DEC 24, 2026: plant-floor-performance
+files scanned: 21 (this folder, index.html, README.md) plus one file downloaded from the page
+checks: real item codes (364), 5-digit material code pattern, real names (397), brand/person/system words (211), real scorecard notes (10,530)
+skipped: plant-floor-performance/xlsx.full.min.js (third-party library, unmodified)
+unchanged since the scan above: item-intelligence, 13-week-plan
+RESULT: 0 hits

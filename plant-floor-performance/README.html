@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plant Floor Performance · how it works</title><style>
+:root{--bg:#fff;--ink:#1c2228;--muted:#5f6b76;--line:#e3e6e9;--accent:#1f4e55;--accent-soft:#e8f0f0;--tile:#f6f7f8}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 56px}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(20px,2.6vw,26px);font-weight:700;margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
+h3{font-size:18px;font-weight:650}
+p{margin:10px 0;max-width:70ch}a{color:var(--accent);text-decoration:none;border-bottom:1px solid #b9cccd}a:hover{border-color:var(--accent)}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+.links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:14px}.links a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink)}.links a:hover{border-color:var(--accent);color:var(--accent)}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:62ch;margin-top:10px}
+.cards{display:grid;gap:22px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.card img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line);background:var(--tile)}
+.card .body{padding:20px 22px 22px}
+.card .body>p.problem{color:var(--muted)}
+.planner{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}.planner li{padding-left:18px;position:relative}.planner li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-block;border-radius:9px;padding:9px 16px;font-weight:600;font-size:15px;border:1px solid var(--accent)}
+.btn.primary{background:var(--accent);color:#fff}.btn.ghost{color:var(--accent);background:var(--bg)}
+.pages{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;font-size:13px}.pages a{background:var(--accent-soft);border:0;border-radius:6px;padding:4px 9px;color:var(--accent)}
+.how{display:grid;gap:10px;margin-top:14px;max-width:70ch}.how div{display:grid;grid-template-columns:28px 1fr;gap:10px}.how b{color:var(--accent);font-variant-numeric:tabular-nums}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.note{background:var(--tile);border-radius:10px;padding:12px 16px;font-size:14px;color:var(--muted);margin-top:14px}
+.readme table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}.readme th,.readme td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}.readme th{background:var(--tile)}
+.readme img{max-width:100%;border:1px solid var(--line);border-radius:10px;margin:8px 0}.readme pre{background:var(--tile);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13px}.readme code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.readme h2{margin-top:40px}.readme ul,.readme ol{padding-left:22px}.readme li{margin:4px 0}.readme blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid var(--accent);background:var(--tile);color:var(--muted)}
+.tbd{background:#fff4d6;border-radius:4px;padding:0 4px}
+@media (min-width:860px){.cards{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div class="wrap readme">
+<nav class="links" style="margin:0 0 20px"><a href="../index.html">All tools</a><a href="./index.html">Open the demo</a></nav>
+<h1>Plant Floor Performance</h1>
+<p><strong>Attainment, speed, downtime and cleaning, line by line and shift by shift.</strong> It reads the shift scorecards from four production lines and shows how each line ran against target, what stopped it, and whether the cleaning time was planned.</p>
+<blockquote>
+<p><strong>Prototype.</strong> It runs on made-up data and is not in use on a plant floor yet. The other tools on this site are.</p>
+</blockquote>
+<p><img alt="Plant Floor Performance, overview" src="screenshots/01-overview.png" /></p>
+<p><a href="./index.html">Open the demo</a> · it loads the sample plant on open (about 2 seconds). Press <strong>Present</strong> on the bottom bar for a 10-step tour.</p>
+<h2>The problem</h2>
+<p>Each shift fills in its own Excel scorecard. Downtime is typed as free text, so the same stop is written many ways, and each line keeps its own file. Every scorecard makes sense alone, but nobody can add them up. Simple questions take hours: which line is behind, is it slow or is it stopped, which machine costs the most time, and did the cleaning run long?</p>
+<h2>The views</h2>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="./index.html">Overview</a></td>
+<td>Safety, quality, delivery, cleaning, OEE and crew. Attainment by line and shift, then one square per shift. Click a square to open that shift.</td>
+</tr>
+<tr>
+<td>Line A to Line D</td>
+<td>The same view for one line: attainment by shift and day, shifts side by side, downtime reasons, top items.</td>
+</tr>
+<tr>
+<td>Speed (CPM)</td>
+<td>Cans per minute while running and over the planned shift, against target. Splits the lost cans into stops and slow running.</td>
+</tr>
+<tr>
+<td>Items</td>
+<td>What was made, on which lines, over how many shifts.</td>
+</tr>
+<tr>
+<td>Downtime</td>
+<td>Hours by category (machine, materials, changeover, quality, people, utilities), repeat stops on the same machine, and a machine-by-line table that separates one-line problems from shared ones.</td>
+</tr>
+<tr>
+<td>Cleaning (CIP)</td>
+<td>How many cleanings, how long, and how much ran over the allowance, by line and shift.</td>
+</tr>
+<tr>
+<td>Data checks</td>
+<td>Stops with no start or end time, two scorecards for one shift, impossible speeds, and shifts with no scorecard.</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Speed against target" src="screenshots/03-speed-against-target.png" /></p>
+<p><img alt="Downtime" src="screenshots/05-downtime.png" /></p>
+<p><img alt="Cleaning, planned or not" src="screenshots/06-cleaning-planned-or-not.png" /></p>
+<h2>Inputs → logic → outputs</h2>
+<pre><code>Inputs (xlsx)                      Logic                                        Outputs
+─────────────────────────          ──────────────────────────────────           ───────────────────────────
+One scorecard file per line   ─┐   Planned minutes = shift - planned stops      Ten views on this page
+  one sheet per shift          │   Attainment = cans / (target CPM x            One pop-up per shift
+  items and cases              ├─▶   planned minutes)                       ─▶   Excel download of the
+  downtime: reason, start,     │   OEE = availability x performance x           current view
+    end, picked from a list    │     quality                                    List of entries to check
+  cleaning, safety, crew       │   Cleaning over the allowance = unplanned
+Targets and lists per line    ─┘   Filters: dates, shift, line
+</code></pre>
+<p>A blank scorecard with the drop-down lists is in <a href="data/Shift_Scorecard_Blank.xlsx"><code>data/Shift_Scorecard_Blank.xlsx</code></a>. Line, shift, item and downtime reason are picked from lists, so the entries can be added up.</p>
+<h2>My role</h2>
+<p>I set out what the floor needed to see, the way downtime should be captured, and which checks the page has to show. The next step is to agree the targets, the cleaning allowance and the reason list with the production team before anyone uses it.</p>
+<blockquote>
+<p>Designed and specified by me. Built with an AI coding assistant.</p>
+</blockquote>
+<h2>Tech notes</h2>
+<ul>
+<li>One HTML file, no build step. SheetJS reads the Excel files in the browser. Nothing is uploaded.</li>
+<li>The totals on the page were checked against the formulas inside the sample workbooks, shift by shift: 282 scorecards, no differences.</li>
+<li>One-sided stops on line D, which has two sides, count as half.</li>
+<li>An item's attainment is the attainment of the shifts it ran in, because a scorecard has no start and end time per item.</li>
+<li>All targets, allowances and results are the demo's own. A few situations were planted so every view has something to show; see <a href="REPLACEMENTS.md">REPLACEMENTS.md</a>.</li>
+<li>The snapshot date is fixed at Wednesday, October 14, 2026, like the other tools here.</li>
+</ul>
+<footer><p>Designed and specified by me. Built with an AI coding assistant.</p></footer>
+</div></body></html>

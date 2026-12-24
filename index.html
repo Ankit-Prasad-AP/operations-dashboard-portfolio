@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Planning Tools · Ankit Prasad</title>
-<meta name="description" content="Production planning tools built by a planner: Item Intelligence and the 13-Week Plan, running live on a synthetic plant dataset.">
+<meta name="description" content="Production planning tools built by a planner: Item Intelligence, Plant Floor Performance and the 13-Week Plan, running live on a synthetic plant dataset.">
 <style>
 :root{--bg:#fff;--ink:#1c2228;--muted:#5f6b76;--line:#e3e6e9;--accent:#1f4e55;--accent-soft:#e8f0f0;--tile:#f6f7f8}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -39,13 +39,13 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <body><div class="wrap">
   <header>
     <div class="top"><div><div class="eyebrow">Planning Tools</div><h1>Ankit Prasad</h1></div></div>
-    <p class="lede">Production planner at a food manufacturing plant. I build the planning tools I need, then run them on live data every day. Two of them are here, running on a synthetic plant dataset.</p>
+    <p class="lede">Production planner at a food manufacturing plant. I build the planning tools I need, then run them on live data every day. Two of them are here, plus one prototype, all running on a synthetic plant dataset.</p>
     <nav class="links" aria-label="Profile links"><a href="https://www.linkedin.com/in/ankit-a-prasad/">LinkedIn</a><a href="https://github.com/Ankit-Prasad-AP">GitHub</a><a href="Ankit_Prasad_Resume.pdf">Resume (PDF)</a><a href="mailto:ankitprasad.work@gmail.com">ankitprasad.work@gmail.com</a></nav>
   </header>
 
   <section>
-    <h2>Two tools</h2>
-    <p>Both open with the sample plant already loaded. Everything on screen is computed in the browser from the Excel files in each tool's <code>data</code> folder; nothing is uploaded anywhere.</p>
+    <h2>Three tools</h2>
+    <p>All three open with the sample plant already loaded. Everything on screen is computed in the browser from the Excel files in each tool's <code>data</code> folder; nothing is uploaded anywhere.</p>
     <div class="cards">
       <article class="card">
         <a href="item-intelligence/index.html" style="border:0"><img src="item-intelligence/screenshots/item-intelligence.gif" alt="Item Intelligence demo" width="960" height="600" loading="lazy"></a>
@@ -56,6 +56,17 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
           <ul class="planner"><li>Search one item and see forecast, sold-to-date, on hand, open orders, materials, lots, transitions and where it sits on this week's schedule.</li><li>The callout sheet lists, for the next weeks, every item whose orders exceed forecast or whose tightest material runs out before the order date.</li><li>The daily production report and the weekly schedule email are built from the same files as the item pages, so every number matches.</li></ul>
           <div class="actions"><a class="btn primary" href="item-intelligence/index.html">Open the demo</a><a class="btn ghost" href="item-intelligence/README.html">How it works</a></div>
           <div class="pages"><a href="item-intelligence/index.html#item-information">1 · Item information</a><a href="item-intelligence/index.html#bom-viewer">2 · BOM viewer</a><a href="item-intelligence/index.html#relationship-web">3 · Relationship web</a><a href="item-intelligence/index.html#callout-sheet">4 · Callout sheet</a><a href="item-intelligence/index.html#transitions">5 · Transitions</a><a href="item-intelligence/index.html#accounts">6 · Accounts</a><a href="item-intelligence/index.html#rework">7 · Rework</a><a href="item-intelligence/index.html#daily-production-report">8 · Daily production report</a><a href="item-intelligence/index.html#weekly-email">9 · Weekly email</a><a href="item-intelligence/index.html#days-of-supply">10 · Days of supply</a><a href="item-intelligence/index.html#forecast">11 · Forecast</a><a href="item-intelligence/index.html#contract-customers">12 · Contract customers</a><a href="item-intelligence/index.html#schedule-dpr-log">13 · Schedule · DPR · system log</a></div>
+        </div>
+      </article>
+      <article class="card">
+        <a href="plant-floor-performance/index.html" style="border:0"><img src="plant-floor-performance/screenshots/plant-floor-performance.gif" alt="Plant Floor Performance demo" width="960" height="600" loading="lazy"></a>
+        <div class="body">
+          <div class="eyebrow">Attainment, speed, downtime and cleaning, line by line and shift by shift.</div>
+          <h3 style="margin-top:6px">Plant Floor Performance <span class="tbd" style="font-size:13px;font-weight:600">prototype</span></h3>
+          <p class="problem">Every shift fills in its own Excel scorecard, with downtime typed as free text, so nobody can say across four lines and three shifts which stop costs the most or whether a line is slow or stopped.</p>
+          <ul class="planner"><li>See attainment for lines A to D by shift, then click any square to open that shift: items, cans, stops and crew.</li><li>Compare running cans per minute with target, so a speed problem and a downtime problem are not mixed up.</li><li>Rank downtime by category and machine, and see which stops belong to one line and which show up on all of them.</li><li>Split cleaning (CIP) into planned time and time that ran over the allowance.</li></ul>
+          <div class="actions"><a class="btn primary" href="plant-floor-performance/index.html">Open the demo</a><a class="btn ghost" href="plant-floor-performance/README.html">How it works</a></div>
+          <div class="pages"><a href="plant-floor-performance/index.html">Overview</a><a href="plant-floor-performance/index.html">Lines A to D</a><a href="plant-floor-performance/index.html">Speed (CPM)</a><a href="plant-floor-performance/index.html">Items</a><a href="plant-floor-performance/index.html">Downtime</a><a href="plant-floor-performance/index.html">Cleaning (CIP)</a><a href="plant-floor-performance/index.html">Data checks</a></div>
         </div>
       </article>
       <article class="card">
@@ -84,7 +95,7 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
   </section>
 
   <footer>
-    <p>Designed, specified and validated by me on live production data. Built with an AI coding assistant.</p>
+    <p>Designed and specified by me. Item Intelligence and the 13-Week Plan are validated on live production data; Plant Floor Performance is a prototype. Built with an AI coding assistant.</p>
     <p>© Ankit Prasad. Demo data is synthetic. Tool logic is my own work and is shared here for review, not for reuse.</p>
   </footer>
 </div></body></html>
