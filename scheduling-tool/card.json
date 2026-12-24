@@ -1,0 +1,17 @@
+{
+ "slug": "scheduling-tool",
+ "name": "Weekly Production Scheduler",
+ "order": 3,
+ "version": "v4.30",
+ "one": "Next week's schedule for four filling lines, built from the morning's files, with every changeover checked against the plant's own history.",
+ "problem": "The weekly schedule was built by hand from open orders, forecast and stock, and the order of runs came from one scheduler's experience of which formula can follow which.",
+ "planner": [
+  "Works out cases to make per item and which line and schedule each run goes on.",
+  "Orders each schedule from a formula changeover matrix and flags any change the floor has never run.",
+  "Checks the week (make-by dates, batch sizes, shelf life) and fills the floor's own schedule workbook."
+ ],
+ "pages": 10,
+ "gif": "screenshots/scheduling-tool.gif",
+ "demo": "index.html",
+ "readme": "README.html"
+}

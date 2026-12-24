@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Planning Tools · Ankit Prasad</title>
-<meta name="description" content="Production planning tools built by a planner: Item Intelligence, Plant Floor Performance and the 13-Week Plan, running live on a synthetic plant dataset.">
+<meta name="description" content="Production planning tools built by a planner: Item Intelligence, Plant Floor Performance, the 13-Week Plan and the Weekly Production Scheduler, running live on a synthetic plant dataset.">
 <style>
 :root{--bg:#fff;--ink:#1c2228;--muted:#5f6b76;--line:#e3e6e9;--accent:#1f4e55;--accent-soft:#e8f0f0;--tile:#f6f7f8}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -39,13 +39,13 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
 <body><div class="wrap">
   <header>
     <div class="top"><div><div class="eyebrow">Planning Tools</div><h1>Ankit Prasad</h1></div></div>
-    <p class="lede">Production planner at a food manufacturing plant. I build the planning tools I need, then run them on live data every day. Two of them are here, plus one prototype, all running on a synthetic plant dataset.</p>
+    <p class="lede">Production planner at a food manufacturing plant. I build the planning tools I need, then run them on live data every day. Three of them are here, plus one prototype, all running on a synthetic plant dataset.</p>
     <nav class="links" aria-label="Profile links"><a href="https://www.linkedin.com/in/ankit-a-prasad/">LinkedIn</a><a href="https://github.com/Ankit-Prasad-AP">GitHub</a><a href="Ankit_Prasad_Resume.pdf">Resume (PDF)</a><a href="mailto:ankitprasad.work@gmail.com">ankitprasad.work@gmail.com</a></nav>
   </header>
 
   <section>
-    <h2>Three tools</h2>
-    <p>All three open with the sample plant already loaded. Everything on screen is computed in the browser from the Excel files in each tool's <code>data</code> folder; nothing is uploaded anywhere.</p>
+    <h2>Four tools</h2>
+    <p>All four open with the sample plant already loaded. Everything on screen is computed in the browser from the Excel files in each tool's <code>data</code> folder; nothing is uploaded anywhere.</p>
     <div class="cards">
       <article class="card">
         <a href="item-intelligence/index.html" style="border:0"><img src="item-intelligence/screenshots/item-intelligence.gif" alt="Item Intelligence demo" width="960" height="600" loading="lazy"></a>
@@ -91,11 +91,22 @@ footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:v
       <div><b>2</b><span>Write the rules down with the people who hold them in their heads, then make the tool show its reasoning, not just its answer.</span></div>
       <div><b>3</b><span>Validate on live data against what the plant actually ran before anyone else relies on it.</span></div>
       <div><b>4</b><span>Keep it to one file that runs in a browser, so it works on any plant laptop with no install and no IT ticket.</span></div>
+      <article class="card">
+        <a href="scheduling-tool/index.html" style="border:0"><img src="scheduling-tool/screenshots/scheduling-tool.gif" alt="Weekly Production Scheduler demo" width="960" height="600" loading="lazy"></a>
+        <div class="body">
+          <div class="eyebrow">Next week's schedule for four filling lines, with every changeover checked against the plant's own history.</div>
+          <h3 style="margin-top:6px">Weekly Production Scheduler</h3>
+          <p class="problem">The weekly schedule was built by hand from open orders, forecast and stock, and the order of runs came from one scheduler's experience of which formula can follow which.</p>
+          <ul class="planner"><li>Works out cases to make per item and which line and schedule each run goes on.</li><li>Orders each schedule from a formula changeover matrix and flags any change the floor has never run.</li><li>Checks the week (make-by dates, batch sizes, shelf life) and fills the floor's own schedule workbook.</li></ul>
+          <div class="actions"><a class="btn primary" href="scheduling-tool/index.html">Open the demo</a><a class="btn ghost" href="scheduling-tool/README.html">How it works</a></div>
+          <div class="pages"><a href="scheduling-tool/index.html">1 · Files</a><a href="scheduling-tool/index.html">2 · Item line master</a><a href="scheduling-tool/index.html">3 · Calendar &amp; rules</a><a href="scheduling-tool/index.html">4 · Demand &amp; overrides</a><a href="scheduling-tool/index.html">5 · Changeover matrix</a><a href="scheduling-tool/index.html">6 · Schedule</a><a href="scheduling-tool/index.html">7 · Item view</a><a href="scheduling-tool/index.html">8 · Item dashboard</a><a href="scheduling-tool/index.html">9 · Final check</a><a href="scheduling-tool/index.html">10 · Export</a></div>
+        </div>
+      </article>
     </div>
   </section>
 
   <footer>
-    <p>Designed and specified by me. Item Intelligence and the 13-Week Plan are validated on live production data; Plant Floor Performance is a prototype. Built with an AI coding assistant.</p>
+    <p>Designed and specified by me. Item Intelligence and the 13-Week Plan are validated on live production data; Plant Floor Performance is a prototype; the Weekly Production Scheduler is checked against the floor's own weekly schedules. Built with an AI coding assistant.</p>
     <p>© Ankit Prasad. Demo data is synthetic. Tool logic is my own work and is shared here for review, not for reuse.</p>
   </footer>
 </div></body></html>
